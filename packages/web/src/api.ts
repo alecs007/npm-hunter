@@ -15,12 +15,17 @@ async function request<T>(
   path: string,
   init?: RequestInit,
 ): Promise<T> {
-  const response = await fetch(`/api/analyses${path}`, init).catch(() => {
-    throw new Error(
-      'npm-hunter is not running. Start it with "npm-hunter ui".',
-    );
-  });
-  const body: unknown = await response.json();
+  // The development server answers without JSON when the engine is not running.
+  const { response, body } = await fetch(`/api/analyses${path}`, init)
+    .then(async (response) => ({
+      response,
+      body: (await response.json()) as unknown,
+    }))
+    .catch(() => {
+      throw new Error(
+        'The npm-hunter engine is not running. Start it with: pnpm npm-hunter ui',
+      );
+    });
   if (!response.ok) throw new Error(errorSchema.parse(body).message);
   return schema.parse(body);
 }

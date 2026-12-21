@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { AnalysisPage } from './components/analysis-page';
 import { HomePage } from './components/home-page';
+import { Logo } from './components/logo';
 import { homeLink, parseRoute, useHash } from './routes';
 
 export function App() {
@@ -13,9 +14,9 @@ export function App() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
-      <header className="mb-8 text-sm">
-        <a href={homeLink} className="font-semibold">
-          npm-hunter
+      <header className="mb-8">
+        <a href={homeLink} className="inline-block">
+          <Logo />
         </a>
       </header>
       <main>

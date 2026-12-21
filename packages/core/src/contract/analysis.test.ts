@@ -156,7 +156,9 @@ describe('analysisSchema', () => {
   ])('rejects a report for an %s finding', (_, decisions) => {
     expect(
       problems(analysis({ runs: [run], decisions, reports: [report] })),
-    ).toEqual(['A report requires a confirmed finding']);
+    ).toEqual([
+      'A report requires a confirmed finding. Delete the report before you reject the finding.',
+    ]);
   });
 
   it('requires an error exactly when the analysis failed', () => {

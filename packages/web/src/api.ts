@@ -4,6 +4,7 @@ import {
   type Analysis,
   type AnalysisSummary,
   type DecisionInput,
+  type Report,
 } from '@npm-hunter/core/contract';
 import { z } from 'zod';
 
@@ -49,8 +50,36 @@ export function saveDecision(
   findingId: string,
   decision: DecisionInput,
 ): Promise<Analysis> {
-  const path = `/${encodeURIComponent(analysisId)}/findings/${encodeURIComponent(findingId)}/decision`;
+  const path = `${findingPath(analysisId, findingId)}/decision`;
   return request(analysisSchema, path, sendJson('PUT', decision));
+}
+
+export function createReport(
+  analysisId: string,
+  findingId: string,
+): Promise<Analysis> {
+  const path = `${findingPath(analysisId, findingId)}/report`;
+  return request(analysisSchema, path, { method: 'POST' });
+}
+
+export function saveReport(
+  analysisId: string,
+  report: Report,
+): Promise<Analysis> {
+  const path = `${findingPath(analysisId, report.findingId)}/report`;
+  return request(analysisSchema, path, sendJson('PUT', report));
+}
+
+export function deleteReport(
+  analysisId: string,
+  findingId: string,
+): Promise<Analysis> {
+  const path = `${findingPath(analysisId, findingId)}/report`;
+  return request(analysisSchema, path, { method: 'DELETE' });
+}
+
+function findingPath(analysisId: string, findingId: string): string {
+  return `/${encodeURIComponent(analysisId)}/findings/${encodeURIComponent(findingId)}`;
 }
 
 export function errorMessage(error: unknown): string {

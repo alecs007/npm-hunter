@@ -90,7 +90,10 @@ export const analysisSchema = z
 
     analysis.reports.forEach(({ findingId }, index) => {
       if (!confirmed.has(findingId)) {
-        reject(['reports', index], 'A report requires a confirmed finding');
+        reject(
+          ['reports', index],
+          'A report requires a confirmed finding. Delete the report before you reject the finding.',
+        );
       }
     });
   });

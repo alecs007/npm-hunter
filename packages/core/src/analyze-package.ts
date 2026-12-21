@@ -11,52 +11,62 @@ import { sarifToFindings } from './detect/sarif-to-findings.js';
 import { intakePackage } from './intake/intake-package.js';
 import type { PackageSpec } from './intake/package-spec.js';
 
-type Options = {
-  detector: Detector;
-  workDirectory: string;
-  fetcher?: typeof fetch;
+type Options = { detector: Detector; workDirectory: string };
+
+export type StartedAnalysis = {
+  /** The analysis while the scan is running. */
+  running: Analysis;
+  /** Resolves when the scan ends. If the scan fails, the result is a failed analysis. */
+  finished: Promise<Analysis>;
 };
 
-/**
- * Analyses one package. Throws if the package cannot be accepted. If the scan
- * itself fails, the result is a failed analysis.
- */
-export async function analyzePackage(
+/** Fetches and checks a package, then scans it. Throws if the package cannot be accepted. */
+export async function startAnalysis(
   spec: PackageSpec,
-  { detector, workDirectory, fetcher }: Options,
-): Promise<Analysis> {
+  { detector, workDirectory }: Options,
+): Promise<StartedAnalysis> {
   const startedAt = new Date().toISOString();
   await mkdir(workDirectory, { recursive: true, mode: 0o700 });
   const workspace = await mkdtemp(join(workDirectory, 'analysis-'));
-  try {
-    const source = join(workspace, 'package');
-    const { ref, manifest, files } = await intakePackage(spec, source, fetcher);
-    const analysis: Analysis = {
-      schemaVersion: 1,
-      id: `${spec.name.replace('/', '+')}@${spec.version}_${startedAt.replace(/\D/g, '')}`,
-      package: ref,
-      status: 'done',
-      error: null,
-      engine: { codeql: CODEQL_VERSION, queryPack: QUERY_PACK_VERSION },
-      warnings: [],
-      findings: [],
-      triage: [],
-      runs: [],
-      decisions: [],
-      reports: [],
-    };
+  const cleanUp = () => rm(workspace, { recursive: true, force: true });
+
+  const source = join(workspace, 'package');
+  const { ref, manifest, files } = await intakePackage(spec, source).catch(
+    async (error: unknown) => {
+      await cleanUp();
+      throw error;
+    },
+  );
+
+  const running: Analysis = {
+    schemaVersion: 1,
+    id: `${spec.name.replace('/', '+')}@${spec.version}_${startedAt.replace(/\D/g, '')}`,
+    startedAt,
+    package: ref,
+    status: 'running',
+    error: null,
+    engine: { codeql: CODEQL_VERSION, queryPack: QUERY_PACK_VERSION },
+    warnings: [],
+    findings: [],
+    triage: [],
+    runs: [],
+    decisions: [],
+    reports: [],
+  };
+
+  const scan = async (): Promise<Analysis> => {
     try {
       const output = await detector(source, workspace);
       return {
-        ...analysis,
+        ...running,
+        status: 'done',
         warnings: findCoverageWarnings({ ...output, manifest, files, source }),
         findings: sarifToFindings(output.sarif),
       };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      return { ...analysis, status: 'failed', error: message };
+      return { ...running, status: 'failed', error: message };
     }
-  } finally {
-    await rm(workspace, { recursive: true, force: true });
-  }
+  };
+  return { running, finished: scan().finally(cleanUp) };
 }

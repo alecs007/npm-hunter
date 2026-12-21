@@ -15,6 +15,7 @@ function analysis(overrides: Partial<Analysis> = {}): Analysis {
   return {
     schemaVersion: 1,
     id: 'a1',
+    startedAt: '2026-12-21T12:00:00.000Z',
     package: {
       name: 'example',
       version: '1.0.0',

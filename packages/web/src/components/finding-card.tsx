@@ -2,22 +2,23 @@ import type { Decision, Finding, Triage } from '@npm-hunter/core/contract';
 import { CodeSnippet } from './code-snippet';
 import { Badge } from './ui/badge';
 import { triageText, VerdictBadge } from './verdict-badge';
-import { findingHash } from '../use-hash';
+import { findingLink } from '../routes';
 
 type Props = {
+  analysisId: string;
   finding: Finding;
   triage: Triage | undefined;
   decision: Decision | undefined;
 };
 
-export function FindingCard({ finding, triage, decision }: Props) {
+export function FindingCard({ analysisId, finding, triage, decision }: Props) {
   const { sink, matches, copies } = finding;
   return (
     <article className="bg-card rounded-lg border">
       <div className="flex flex-wrap items-center gap-2 px-4 pt-3">
         <h3 className="mr-auto font-mono text-sm font-medium break-all">
           <a
-            href={findingHash(finding.id)}
+            href={findingLink(analysisId, finding.id)}
             className="underline underline-offset-4"
           >
             {sink.file}:{sink.startLine}

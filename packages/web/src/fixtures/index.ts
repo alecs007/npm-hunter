@@ -7,6 +7,7 @@ import dset312 from './dset-3.1.2.findings.json';
 
 const base = {
   schemaVersion: 1,
+  startedAt: '2026-12-21T12:00:00.000Z',
   package: {
     name: 'dset',
     version: '3.1.2',

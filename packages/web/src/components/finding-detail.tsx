@@ -1,9 +1,10 @@
 import {
   isReproduced,
   type Analysis,
-  type Decision,
+  type DecisionInput,
   type Finding,
 } from '@npm-hunter/core/contract';
+import { analysisLink } from '../routes';
 import type { ReactNode } from 'react';
 import { CodePath } from './code-path';
 import { CodeSnippet } from './code-snippet';
@@ -13,7 +14,7 @@ import { triageText, VerdictBadge } from './verdict-badge';
 type Props = {
   analysis: Analysis;
   finding: Finding;
-  onDecide: (decision: Decision) => void;
+  onDecide: (decision: DecisionInput) => Promise<void>;
 };
 
 export function FindingDetail({ analysis, finding, onDecide }: Props) {
@@ -25,7 +26,7 @@ export function FindingDetail({ analysis, finding, onDecide }: Props) {
     <article className="space-y-8">
       <header>
         <a
-          href="#"
+          href={analysisLink(analysis.id)}
           className="text-muted-foreground text-sm underline-offset-4 hover:underline"
         >
           ← {analysis.package.name}@{analysis.package.version}
@@ -68,7 +69,6 @@ export function FindingDetail({ analysis, finding, onDecide }: Props) {
 
       <Section title="Your decision">
         <DecisionForm
-          findingId={finding.id}
           reproduced={isReproduced(analysis.runs, finding.id)}
           decision={analysis.decisions.find(
             ({ findingId }) => findingId === finding.id,

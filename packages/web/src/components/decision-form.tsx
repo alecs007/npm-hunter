@@ -1,30 +1,30 @@
-import type { Decision } from '@npm-hunter/core/contract';
+import type { Decision, DecisionInput } from '@npm-hunter/core/contract';
 import { useState } from 'react';
+import { errorMessage } from '../api';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
 
 type Props = {
-  findingId: string;
   reproduced: boolean;
   decision: Decision | undefined;
-  onDecide: (decision: Decision) => void;
+  onDecide: (decision: DecisionInput) => Promise<void>;
 };
 
-export function DecisionForm({
-  findingId,
-  reproduced,
-  decision,
-  onDecide,
-}: Props) {
+export function DecisionForm({ reproduced, decision, onDecide }: Props) {
   const [note, setNote] = useState(decision?.note ?? '');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string>();
 
-  const decide = (outcome: Decision['outcome']) => {
-    onDecide({
-      findingId,
-      outcome,
-      note: note.trim(),
-      decidedAt: new Date().toISOString(),
-    });
+  const decide = async (outcome: Decision['outcome']) => {
+    setSaving(true);
+    setError(undefined);
+    try {
+      await onDecide({ outcome, note: note.trim() });
+    } catch (cause) {
+      setError(errorMessage(cause));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -35,7 +35,9 @@ export function DecisionForm({
           : 'You have not decided yet.'}
       </p>
       <label className="block space-y-1 text-sm">
-        <span className="text-muted-foreground">Note</span>
+        <span className="text-muted-foreground">
+          Note, saved with your decision
+        </span>
         <Textarea
           value={note}
           onChange={(event) => {
@@ -45,19 +47,16 @@ export function DecisionForm({
       </label>
       <div className="flex gap-2">
         <Button
-          disabled={!reproduced}
+          disabled={!reproduced || saving}
           aria-describedby="confirm-help"
-          onClick={() => {
-            decide('confirmed');
-          }}
+          onClick={() => void decide('confirmed')}
         >
           Confirm
         </Button>
         <Button
           variant="outline"
-          onClick={() => {
-            decide('rejected');
-          }}
+          disabled={saving}
+          onClick={() => void decide('rejected')}
         >
           Reject
         </Button>
@@ -67,6 +66,11 @@ export function DecisionForm({
           ? 'A sandbox run polluted Object.prototype, so you can confirm this finding.'
           : 'To confirm, first reproduce the pollution in the sandbox.'}
       </p>
+      {error && (
+        <p role="alert" className="text-destructive text-sm">
+          Your decision was not saved: {error}
+        </p>
+      )}
     </div>
   );
 }

@@ -12,7 +12,7 @@ function render(name: string, change: Partial<Analysis> = {}) {
     <FindingDetail
       analysis={{ ...analysis, ...change }}
       finding={finding}
-      onDecide={() => undefined}
+      onDecide={() => Promise.resolve()}
     />,
   );
 }

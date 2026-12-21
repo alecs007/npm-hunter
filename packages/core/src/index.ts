@@ -1,4 +1,4 @@
-export { analyzePackage } from './analyze-package.js';
+export { startAnalysis, type StartedAnalysis } from './analyze-package.js';
 export { createCodeqlDetector } from './detect/codeql.js';
 export { parsePackageSpec, type PackageSpec } from './intake/package-spec.js';
-export { dataDirectory, saveAnalysis } from './storage.js';
+export { AnalysisStore, dataDirectory } from './storage.js';

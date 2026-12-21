@@ -259,3 +259,97 @@ describe('decisions', () => {
     ).toBe(400);
   });
 });
+
+describe('reports', () => {
+  const reportUrl = `${url}/findings/${encodeURIComponent(findingId)}/report`;
+  const confirmed: Analysis = {
+    ...done,
+    runs: [
+      {
+        findingId,
+        scriptHash: 'a',
+        imageDigest: 'b',
+        pollutedKeys: ['x'],
+        exitCode: 0,
+        timedOut: false,
+        ranAt: running.startedAt,
+      },
+    ],
+    decisions: [
+      {
+        findingId,
+        outcome: 'confirmed',
+        note: '',
+        decidedAt: running.startedAt,
+      },
+    ],
+  };
+  const create = () => send({ method: 'POST', url: reportUrl });
+  const save = (payload: object, target = reportUrl) =>
+    send({ method: 'PUT', url: target, payload });
+  const saved = () => store.get(running.id)?.reports;
+
+  it('creates, changes and deletes a report', async () => {
+    store.add(confirmed);
+    const response = await create();
+    expect(response.json()).toEqual(store.get(running.id));
+    const [draft] = saved() ?? [];
+    expect(draft).toMatchObject({ findingId, status: 'draft' });
+
+    await save({ ...draft, title: 'Changed' });
+    expect(saved()).toEqual([{ ...draft, title: 'Changed' }]);
+
+    expect((await send({ method: 'DELETE', url: reportUrl })).statusCode).toBe(
+      200,
+    );
+    expect(saved()).toEqual([]);
+  });
+
+  it('does not replace a report with a new draft', async () => {
+    store.add(confirmed);
+    await create();
+    await save({ ...saved()?.[0], title: 'Changed' });
+    expect((await create()).statusCode).toBe(409);
+    expect(saved()).toMatchObject([{ title: 'Changed' }]);
+  });
+
+  it.each([
+    ['was not reproduced', { runs: [], decisions: [] }],
+    ['is not confirmed', { decisions: [] }],
+  ])('refuses a report for a finding that %s', async (_, change) => {
+    store.add({ ...confirmed, ...change });
+    const response = await create();
+    expect(response.statusCode).toBe(400);
+    expect(message(response)).toContain('requires a confirmed finding');
+    expect(saved()).toEqual([]);
+  });
+
+  it('refuses to mark an incomplete report as ready', async () => {
+    store.add(confirmed);
+    await create();
+    const response = await save({ ...saved()?.[0], status: 'ready' });
+    expect(response.statusCode).toBe(400);
+    expect(message(response)).toContain('Complete every TODO');
+    expect(saved()).toMatchObject([{ status: 'draft' }]);
+  });
+
+  it('refuses a report that belongs to another finding', async () => {
+    store.add(confirmed);
+    await create();
+    const report = { ...saved()?.[0], findingId: 'other' };
+    expect(message(await save(report))).toContain('another finding');
+  });
+
+  it('keeps the report when the user tries to reject the finding', async () => {
+    store.add(confirmed);
+    await create();
+    const response = await send({
+      method: 'PUT',
+      url: decisionUrl,
+      payload: { outcome: 'rejected', note: '' },
+    });
+    expect(response.statusCode).toBe(400);
+    expect(message(response)).toContain('Delete the report');
+    expect(saved()).toHaveLength(1);
+  });
+});

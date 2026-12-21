@@ -8,6 +8,7 @@ export {
 export { intakePackage } from './intake/intake-package.js';
 export { parsePackageSpec, type PackageSpec } from './intake/package-spec.js';
 export { printable } from './printable.js';
+export { draftReport } from './report/draft-report.js';
 export { SANDBOX_IMAGE } from './sandbox/podman.js';
 export { prepareSandbox, scriptPath } from './sandbox/prepare-sandbox.js';
 export { runScript } from './sandbox/run-script.js';

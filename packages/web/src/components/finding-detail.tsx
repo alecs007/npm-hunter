@@ -3,25 +3,42 @@ import {
   type Analysis,
   type DecisionInput,
   type Finding,
+  type Report,
 } from '@npm-hunter/core/contract';
 import { analysisLink } from '../routes';
 import type { ReactNode } from 'react';
 import { CodePath } from './code-path';
 import { CodeSnippet } from './code-snippet';
 import { DecisionForm } from './decision-form';
+import { ReportEditor } from './report-editor';
 import { triageText, VerdictBadge } from './verdict-badge';
 
 type Props = {
   analysis: Analysis;
   finding: Finding;
   onDecide: (decision: DecisionInput) => Promise<void>;
+  onCreateReport: () => Promise<void>;
+  onSaveReport: (report: Report) => Promise<void>;
+  onDeleteReport: () => Promise<void>;
 };
 
-export function FindingDetail({ analysis, finding, onDecide }: Props) {
+export function FindingDetail({
+  analysis,
+  finding,
+  onDecide,
+  onCreateReport,
+  onSaveReport,
+  onDeleteReport,
+}: Props) {
   const { sink, copies, matches } = finding;
   const triage = analysis.triage.find(
     ({ findingId }) => findingId === finding.id,
   );
+  const decision = analysis.decisions.find(
+    ({ findingId }) => findingId === finding.id,
+  );
+  const { name, version } = analysis.package;
+  const number = analysis.findings.indexOf(finding) + 1;
   return (
     <article className="space-y-8">
       <header>
@@ -70,12 +87,24 @@ export function FindingDetail({ analysis, finding, onDecide }: Props) {
       <Section title="Your decision">
         <DecisionForm
           reproduced={isReproduced(analysis.runs, finding.id)}
-          decision={analysis.decisions.find(
-            ({ findingId }) => findingId === finding.id,
-          )}
+          sandboxCommand={`npm-hunter sandbox prepare ${name}@${version} ${number.toString()}`}
+          decision={decision}
           onDecide={onDecide}
         />
       </Section>
+
+      {decision?.outcome === 'confirmed' && (
+        <Section title="Private report to the maintainer">
+          <ReportEditor
+            report={analysis.reports.find(
+              ({ findingId }) => findingId === finding.id,
+            )}
+            onCreate={onCreateReport}
+            onSave={onSaveReport}
+            onDelete={onDeleteReport}
+          />
+        </Section>
+      )}
     </article>
   );
 }

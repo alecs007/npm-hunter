@@ -1,6 +1,13 @@
 import type { Analysis } from '@npm-hunter/core/contract';
 import { useEffect, useState } from 'react';
-import { errorMessage, getAnalysis, saveDecision } from '../api';
+import {
+  createReport,
+  deleteReport,
+  errorMessage,
+  getAnalysis,
+  saveDecision,
+  saveReport,
+} from '../api';
 import { homeLink } from '../routes';
 import { AnalysisView } from './analysis-view';
 import { FindingDetail } from './finding-detail';
@@ -55,6 +62,15 @@ export function AnalysisPage({ analysisId, findingId }: Props) {
         finding={finding}
         onDecide={async (decision) => {
           setAnalysis(await saveDecision(analysis.id, finding.id, decision));
+        }}
+        onCreateReport={async () => {
+          setAnalysis(await createReport(analysis.id, finding.id));
+        }}
+        onSaveReport={async (report) => {
+          setAnalysis(await saveReport(analysis.id, report));
+        }}
+        onDeleteReport={async () => {
+          setAnalysis(await deleteReport(analysis.id, finding.id));
         }}
       />
     );

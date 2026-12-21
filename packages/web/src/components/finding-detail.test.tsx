@@ -13,6 +13,9 @@ function render(name: string, change: Partial<Analysis> = {}) {
       analysis={{ ...analysis, ...change }}
       finding={finding}
       onDecide={() => Promise.resolve()}
+      onCreateReport={() => Promise.resolve()}
+      onSaveReport={() => Promise.resolve()}
+      onDeleteReport={() => Promise.resolve()}
     />,
   );
 }
@@ -33,6 +36,24 @@ describe('FindingDetail', () => {
         }),
       ),
     ).toBe(true);
+  });
+
+  it('says how to reproduce a finding, by its number', () => {
+    expect(render('triage-failed')).toContain(
+      'npm-hunter sandbox prepare dset@2.0.0 1',
+    );
+    expect(render('findings')).not.toContain('sandbox prepare');
+  });
+
+  it('offers a report only for a confirmed finding', () => {
+    expect(render('findings')).toContain('Create a draft');
+    expect(render('findings', { decisions: [] })).not.toContain('report');
+    const [decision] = fixtures['findings']?.decisions ?? [];
+    if (!decision) throw new Error('No decision in the fixture');
+    const rejected = { ...decision, outcome: 'rejected' as const };
+    expect(render('findings', { decisions: [rejected] })).not.toContain(
+      'report',
+    );
   });
 
   it('shows one step per line of code, ending at the write', () => {

@@ -1,5 +1,6 @@
 import fastifyStatic from '@fastify/static';
 import {
+  draftReport,
   parsePackageSpec,
   type AnalysisStore,
   type PackageSpec,
@@ -7,9 +8,12 @@ import {
 } from '@npm-hunter/core';
 import {
   decisionInputSchema,
+  isReproduced,
   newAnalysisSchema,
+  reportSchema,
   type Analysis,
   type AnalysisSummary,
+  type Report,
 } from '@npm-hunter/core/contract';
 import fastify, { type FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -153,6 +157,43 @@ export function createServer({
       store.update(updated);
       return updated;
     },
+  );
+
+  type FindingRoute = { Params: { id: string; findingId: string } };
+  const reportUrl = '/api/analyses/:id/findings/:findingId/report';
+
+  const saveReport = (id: string, findingId: string, report?: Report) => {
+    const analysis = find(id);
+    const others = analysis.reports.filter(
+      (other) => other.findingId !== findingId,
+    );
+    const reports = report ? [...others, report] : others;
+    const updated = { ...analysis, reports };
+    store.update(updated);
+    return updated;
+  };
+
+  server.post<FindingRoute>(reportUrl, ({ params: { id, findingId } }) => {
+    const analysis = find(id);
+    if (analysis.reports.some((report) => report.findingId === findingId)) {
+      throw new RequestError(409, 'This finding already has a report');
+    }
+    if (!isReproduced(analysis.runs, findingId)) {
+      throw new RequestError(400, 'A report requires a confirmed finding');
+    }
+    return saveReport(id, findingId, draftReport(analysis, findingId));
+  });
+
+  server.put<FindingRoute>(reportUrl, ({ params: { id, findingId }, body }) => {
+    const report = reportSchema.parse(body);
+    if (report.findingId !== findingId) {
+      throw new RequestError(400, 'The report belongs to another finding');
+    }
+    return saveReport(id, findingId, report);
+  });
+
+  server.delete<FindingRoute>(reportUrl, ({ params: { id, findingId } }) =>
+    saveReport(id, findingId),
   );
 
   return server;

@@ -63,6 +63,7 @@ function Result({ analysis }: { analysis: Analysis }) {
         {findings.map((finding) => (
           <li key={finding.id}>
             <FindingCard
+              analysisId={analysis.id}
               finding={finding}
               triage={triage.find(({ findingId }) => findingId === finding.id)}
               decision={decisions.find(

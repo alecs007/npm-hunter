@@ -28,6 +28,7 @@ export const analysisSchema = z
   .strictObject({
     schemaVersion: z.literal(1),
     id: z.string().min(1),
+    startedAt: z.iso.datetime(),
     package: packageRefSchema,
     status: z.enum(['running', 'done', 'failed']),
     error: z.string().min(1).nullable(),
@@ -94,3 +95,21 @@ export const analysisSchema = z
     });
   });
 export type Analysis = z.infer<typeof analysisSchema>;
+
+/** One row in the list of analyses. */
+export const analysisSummarySchema = z.strictObject({
+  id: z.string(),
+  startedAt: z.iso.datetime(),
+  name: z.string(),
+  version: z.string(),
+  status: analysisSchema.shape.status,
+  findingCount: z.int(),
+  /** Part of the package was not analysed. */
+  incomplete: z.boolean(),
+});
+export type AnalysisSummary = z.infer<typeof analysisSummarySchema>;
+
+export const newAnalysisSchema = z.strictObject({
+  /** An exact `name@version`. */
+  package: z.string(),
+});

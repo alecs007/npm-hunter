@@ -23,6 +23,13 @@ export const decisionSchema = z.strictObject({
 });
 export type Decision = z.infer<typeof decisionSchema>;
 
+/** What the user sends. The server adds the finding and the time. */
+export const decisionInputSchema = decisionSchema.pick({
+  outcome: true,
+  note: true,
+});
+export type DecisionInput = z.infer<typeof decisionInputSchema>;
+
 /** Whether any sandbox run observed pollution. Required before confirming a finding. */
 export function isReproduced(runs: SandboxRun[], findingId: string): boolean {
   return runs.some(

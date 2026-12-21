@@ -12,6 +12,10 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@npm-hunter/core": "workspace:*"
+    "@fastify/static": "^11.0.0",
+    "@npm-hunter/core": "workspace:*",
+    "@npm-hunter/web": "workspace:*",
+    "fastify": "^5.12.10",
+    "zod": "^4.6.7"
   }
 }

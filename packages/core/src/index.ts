@@ -1,3 +1,4 @@
-export { sarifToFindings } from './detect/sarif-to-findings.js';
+export { analyzePackage } from './analyze-package.js';
+export { createCodeqlDetector } from './detect/codeql.js';
 export { parsePackageSpec, type PackageSpec } from './intake/package-spec.js';
-export { intakePackage } from './intake/intake-package.js';
+export { dataDirectory, saveAnalysis } from './storage.js';

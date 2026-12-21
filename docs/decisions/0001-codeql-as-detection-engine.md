@@ -39,5 +39,6 @@ This shows feasibility, not accuracy. The changes were written for these two pai
 - One bug can produce several results. dset 2.0.0 yields four: two rules, each on the `.js` and `.mjs` builds. Findings need merging, or review counts will be inflated.
 - SARIF does not name the exported function behind a finding.
 - `.min.js` files are skipped. `.mjs` files and `exports` subpaths are analysed.
+- CodeQL also skips any file it considers minified, and its list of successfully extracted files still includes them. In a test, a known bug was missed this way in files averaging more than 200 characters per line. Only the extraction log shows it, so npm-hunter reads that log and warns.
 - Analysis took about 12 seconds for a small package. Compiling the two modified queries took nearly 3 minutes, so compiled queries must be cached, including in CI.
 - An advisory's fixed version is not always fixed. dset 2.0.1 is listed as the patch for CVE-2020-28277 but contains no key check, and stock CodeQL still flags it. Patches must be checked by hand before entering the benchmark.

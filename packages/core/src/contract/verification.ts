@@ -5,7 +5,7 @@ export const sandboxRunSchema = z.strictObject({
   findingId: z.string(),
   scriptHash: z.string().min(1),
   imageDigest: z.string().min(1),
-  /** Keys that appeared on `Object.prototype` during the run. */
+  /** Keys of `Object.prototype` that the script added or replaced. */
   pollutedKeys: z.array(z.string()),
   /** Null when the process was killed. */
   exitCode: z.int().nullable(),

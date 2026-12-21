@@ -12,21 +12,28 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formatAnalysis } from './format-analysis.js';
 import { createServer } from './server.js';
+import * as sandbox from './sandbox.js';
 import { setup } from './setup.js';
 
 const PORT = 4770;
 const USAGE = `Usage:
   npm-hunter setup                      Install CodeQL
   npm-hunter analyze <name>@<version>   Analyse one package
-  npm-hunter ui                         Open the web interface`;
+  npm-hunter ui                         Open the web interface
+
+Reproducing a finding, by its number in the analysis:
+  npm-hunter sandbox prepare <name>@<version> <number>
+  npm-hunter sandbox run <name>@<version> <number>`;
 
 const data = dataDirectory();
 const codeql = join(data, 'tools', 'codeql', 'codeql');
 
+const openStore = () => new AnalysisStore(join(data, 'analyses'));
+
 async function createEngine() {
   const detector = await createCodeqlDetector(codeql);
   return {
-    store: new AnalysisStore(join(data, 'analyses')),
+    store: openStore(),
     start: (spec: PackageSpec) =>
       startAnalysis(spec, { detector, workDirectory: join(data, 'work') }),
   };
@@ -61,6 +68,24 @@ async function ui(): Promise<void> {
   );
 }
 
+async function reproduce(args: string[]): Promise<void> {
+  const [action, input = '', number = ''] = args;
+  if (
+    (action !== 'prepare' && action !== 'run') ||
+    !/^[1-9]\d*$/.test(number)
+  ) {
+    throw new Error(
+      'Expected prepare or run, a package and the number of a finding',
+    );
+  }
+  await sandbox[action](
+    openStore(),
+    join(data, 'sandbox'),
+    parsePackageSpec(input),
+    Number(number),
+  );
+}
+
 const [command, ...args] = process.argv.slice(2);
 try {
   if (command === 'analyze' && args.length === 1 && args[0] !== undefined) {
@@ -69,6 +94,8 @@ try {
     await ui();
   } else if (command === 'setup' && args.length === 0) {
     await setup(codeql);
+  } else if (command === 'sandbox' && args.length === 3) {
+    await reproduce(args);
   } else {
     console.error(USAGE);
     process.exitCode = 2;

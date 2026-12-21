@@ -14,7 +14,10 @@ export function formatAnalysis(analysis: Analysis): string {
     status === 'failed'
       ? `The analysis failed: ${error ?? ''}`
       : summary(analysis),
-    ...findings.flatMap((finding) => ['', ...formatFinding(finding)]),
+    ...findings.flatMap((finding, index) => [
+      '',
+      ...formatFinding(finding, index + 1),
+    ]),
   ];
   return printable(lines.join('\n'));
 }
@@ -28,9 +31,12 @@ function summary({ findings, warnings }: Analysis): string {
     : 'Nothing found. That does not prove the package is safe.';
 }
 
-function formatFinding({ sink, matches, copies }: Finding): string[] {
+function formatFinding(
+  { sink, matches, copies }: Finding,
+  number: number,
+): string[] {
   return [
-    `${sink.file}:${sink.startLine.toString()}`,
+    `${number.toString()}. ${sink.file}:${sink.startLine.toString()}`,
     `  Rules: ${matches.map(({ ruleId }) => ruleId).join(', ')}`,
     ...(copies.length > 0
       ? [`  Same code in: ${copies.map(({ file }) => file).join(', ')}`]

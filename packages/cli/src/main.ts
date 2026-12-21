@@ -11,18 +11,19 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formatAnalysis, printable } from './format-analysis.js';
 import { createServer } from './server.js';
+import { setup } from './setup.js';
 
 const PORT = 4770;
 const USAGE = `Usage:
+  npm-hunter setup                      Install CodeQL
   npm-hunter analyze <name>@<version>   Analyse one package
   npm-hunter ui                         Open the web interface`;
 
 const data = dataDirectory();
+const codeql = join(data, 'tools', 'codeql', 'codeql');
 
 async function createEngine() {
-  const detector = await createCodeqlDetector(
-    join(data, 'tools', 'codeql', 'codeql'),
-  );
+  const detector = await createCodeqlDetector(codeql);
   return {
     store: new AnalysisStore(join(data, 'analyses')),
     start: (spec: PackageSpec) =>
@@ -65,6 +66,8 @@ try {
     await analyze(args[0]);
   } else if (command === 'ui' && args.length === 0) {
     await ui();
+  } else if (command === 'setup' && args.length === 0) {
+    await setup(codeql);
   } else {
     console.error(USAGE);
     process.exitCode = 2;

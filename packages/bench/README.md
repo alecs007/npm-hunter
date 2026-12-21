@@ -46,3 +46,11 @@ Leave `patched` empty if the fix removed the write. If a pair does not qualify, 
 | `unclear`               | You cannot decide within 20 minutes                                              |
 
 Do not run `npm-hunter analyze` on a pair before you label it. Its findings would influence your label.
+
+## Running the benchmark
+
+```sh
+pnpm bench run development
+```
+
+This scans both versions of every accepted development pair and prints the scores. It needs CodeQL, which `pnpm npm-hunter setup` installs. Expect about 25 seconds per pair. When all 12 pairs are accepted, the scores are saved in `results/`.

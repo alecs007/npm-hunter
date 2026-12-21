@@ -36,3 +36,21 @@ export function isReproduced(runs: SandboxRun[], findingId: string): boolean {
     (run) => run.findingId === findingId && run.pollutedKeys.length > 0,
   );
 }
+
+/** Explains a run in one sentence. */
+export function describeRun(run: SandboxRun): string {
+  if (run.pollutedKeys.length > 0) {
+    return `Object.prototype was polluted: ${run.pollutedKeys.join(', ')}`;
+  }
+  if (run.timedOut) return 'The script took too long and was stopped.';
+  if (run.exitCode === null) {
+    return 'The script was killed, probably for using too much memory.';
+  }
+  return run.exitCode === 0
+    ? 'Object.prototype was not polluted.'
+    : 'The script failed, and Object.prototype was not polluted.';
+}
+
+/** The script of a finding. Null while the sandbox is not set up. */
+export const scriptSchema = z.strictObject({ script: z.string().nullable() });
+export const scriptInputSchema = z.strictObject({ script: z.string() });

@@ -2,6 +2,8 @@ import fastifyStatic from '@fastify/static';
 import {
   draftReport,
   parsePackageSpec,
+  prepareSandbox,
+  scriptPath,
   type AnalysisStore,
   type PackageSpec,
   type StartedAnalysis,
@@ -11,16 +13,20 @@ import {
   isReproduced,
   newAnalysisSchema,
   reportSchema,
+  scriptInputSchema,
   type Analysis,
   type AnalysisSummary,
   type Report,
 } from '@npm-hunter/core/contract';
 import fastify, { type FastifyInstance } from 'fastify';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
+import { runAndSave } from './sandbox.js';
 
 type Options = {
   store: AnalysisStore;
   start: (spec: PackageSpec) => Promise<StartedAnalysis>;
+  sandboxDirectory: string;
   webDirectory: string;
   port: number;
 };
@@ -46,6 +52,7 @@ class RequestError extends Error {
 export function createServer({
   store,
   start,
+  sandboxDirectory,
   webDirectory,
   port,
 }: Options): FastifyInstance {
@@ -160,6 +167,64 @@ export function createServer({
   );
 
   type FindingRoute = { Params: { id: string; findingId: string } };
+  const sandboxUrl = '/api/analyses/:id/findings/:findingId/sandbox';
+  let sandboxBusy = false;
+
+  const findScript = ({ id, findingId }: FindingRoute['Params']) => {
+    const analysis = find(id);
+    const index = analysis.findings.findIndex(({ id }) => id === findingId);
+    if (index < 0) throw new RequestError(404, 'This finding does not exist');
+    const number = index + 1;
+    const path = scriptPath(sandboxDirectory, analysis, number);
+    return { analysis, number, path };
+  };
+
+  /** Containers use much memory, so only one runs at a time. */
+  const useSandbox = async <T>(action: () => Promise<T>): Promise<T> => {
+    if (sandboxBusy) throw new RequestError(409, 'The sandbox is busy');
+    sandboxBusy = true;
+    try {
+      return await action();
+    } finally {
+      sandboxBusy = false;
+    }
+  };
+
+  // Synchronous, so that a run never reads a script that is only partly saved.
+  const saveScript = (path: string, body: unknown) => {
+    const { script } = scriptInputSchema.parse(body);
+    if (!existsSync(path)) {
+      throw new RequestError(409, 'Set up the sandbox first');
+    }
+    writeFileSync(path, script);
+    return { script };
+  };
+
+  server.get<FindingRoute>(sandboxUrl, ({ params }) => {
+    const { path } = findScript(params);
+    return { script: existsSync(path) ? readFileSync(path, 'utf8') : null };
+  });
+
+  server.post<FindingRoute>(sandboxUrl, async ({ params }) => {
+    const { analysis, number } = findScript(params);
+    const path = await useSandbox(() =>
+      prepareSandbox(sandboxDirectory, analysis, number),
+    );
+    return { script: readFileSync(path, 'utf8') };
+  });
+
+  server.put<FindingRoute>(sandboxUrl, ({ params, body }) =>
+    saveScript(findScript(params).path, body),
+  );
+
+  server.post<FindingRoute>(`${sandboxUrl}/run`, ({ params, body }) => {
+    const { path } = findScript(params);
+    return useSandbox(async () => {
+      saveScript(path, body);
+      return runAndSave(store, params.id, path, params.findingId);
+    });
+  });
+
   const reportUrl = '/api/analyses/:id/findings/:findingId/report';
 
   const saveReport = (id: string, findingId: string, report?: Report) => {

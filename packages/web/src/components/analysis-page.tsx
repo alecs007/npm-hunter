@@ -5,8 +5,12 @@ import {
   deleteReport,
   errorMessage,
   getAnalysis,
+  loadScript,
+  prepareSandbox,
+  runScript,
   saveDecision,
   saveReport,
+  saveScript,
 } from '../api';
 import { homeLink } from '../routes';
 import { AnalysisView } from './analysis-view';
@@ -62,6 +66,16 @@ export function AnalysisPage({ analysisId, findingId }: Props) {
         finding={finding}
         onDecide={async (decision) => {
           setAnalysis(await saveDecision(analysis.id, finding.id, decision));
+        }}
+        sandbox={{
+          load: () => loadScript(analysis.id, finding.id),
+          prepare: () => prepareSandbox(analysis.id, finding.id),
+          save: (script) => saveScript(analysis.id, finding.id, script),
+          run: async (script) => {
+            const result = await runScript(analysis.id, finding.id, script);
+            setAnalysis(result.analysis);
+            return result;
+          },
         }}
         onCreateReport={async () => {
           setAnalysis(await createReport(analysis.id, finding.id));

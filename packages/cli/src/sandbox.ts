@@ -6,7 +6,11 @@ import {
   type AnalysisStore,
   type PackageSpec,
 } from '@npm-hunter/core';
-import type { Analysis } from '@npm-hunter/core/contract';
+import {
+  describeRun,
+  type Analysis,
+  type SandboxResult,
+} from '@npm-hunter/core/contract';
 import { existsSync } from 'node:fs';
 
 /** Installs the package for the sandbox and creates the script that the user completes. */
@@ -41,28 +45,37 @@ export async function run(
       `There is no script for this finding. Create it with: npm-hunter sandbox prepare ${spec.name}@${spec.version} ${findingNumber.toString()}`,
     );
   }
-  const { run, output } = await runScript(path, finding.id);
-  // Read again, because the user may have decided something while the script ran.
-  const current = store.get(id);
-  if (!current)
-    throw new Error('The analysis was deleted while the script ran');
-  store.update({ ...current, runs: [...current.runs, run] });
+  const { analysis: updated, output } = await runAndSave(
+    store,
+    id,
+    path,
+    finding.id,
+  );
+  const run = updated.runs.at(-1);
 
-  if (output) console.log(`${printable(output)}\n`);
-  console.log(printable(describe(run)));
+  if (output) console.log(`${output}\n`);
+  if (run) console.log(printable(describeRun(run)));
+  if (run && run.pollutedKeys.length > 0) {
+    console.log('Decide whether this is a vulnerability: npm-hunter ui');
+  }
 }
 
-function describe(run: Analysis['runs'][number]): string {
-  if (run.pollutedKeys.length > 0) {
-    return `Object.prototype was polluted: ${run.pollutedKeys.join(', ')}
-Decide in the web interface whether this is a vulnerability: npm-hunter ui`;
+/** Runs a script and adds what the sandbox observed to the saved analysis. */
+export async function runAndSave(
+  store: AnalysisStore,
+  id: string,
+  path: string,
+  findingId: string,
+): Promise<SandboxResult> {
+  const { run, output } = await runScript(path, findingId);
+  // Read again, because the user may have decided something while the script ran.
+  const current = store.get(id);
+  if (!current) {
+    throw new Error('The analysis was deleted while the script ran');
   }
-  if (run.timedOut) return 'The script took too long and was stopped.';
-  if (run.exitCode === null)
-    return 'The script was killed, probably for using too much memory.';
-  if (run.exitCode !== 0)
-    return 'The script failed, and Object.prototype was not polluted.';
-  return 'Object.prototype was not polluted.';
+  const analysis = { ...current, runs: [...current.runs, run] };
+  store.update(analysis);
+  return { analysis, output: printable(output) };
 }
 
 function latestAnalysis(store: AnalysisStore, spec: PackageSpec): Analysis {

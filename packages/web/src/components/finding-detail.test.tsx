@@ -13,6 +13,12 @@ function render(name: string, change: Partial<Analysis> = {}) {
       analysis={{ ...analysis, ...change }}
       finding={finding}
       onDecide={() => Promise.resolve()}
+      sandbox={{
+        load: () => Promise.resolve(null),
+        prepare: () => Promise.resolve(''),
+        save: () => Promise.resolve(),
+        run: () => Promise.reject(new Error('Not used')),
+      }}
       onCreateReport={() => Promise.resolve()}
       onSaveReport={() => Promise.resolve()}
       onDeleteReport={() => Promise.resolve()}
@@ -38,11 +44,11 @@ describe('FindingDetail', () => {
     ).toBe(true);
   });
 
-  it('says how to reproduce a finding, by its number', () => {
-    expect(render('triage-failed')).toContain(
-      'npm-hunter sandbox prepare dset@2.0.0 1',
+  it('shows the result of the last sandbox run', () => {
+    expect(render('findings')).toContain(
+      'Object.prototype was polluted: polluted',
     );
-    expect(render('findings')).not.toContain('sandbox prepare');
+    expect(render('triage-failed')).not.toContain('Last run');
   });
 
   it('offers a report only for a confirmed finding', () => {

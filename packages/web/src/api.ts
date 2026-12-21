@@ -1,10 +1,14 @@
 import {
   analysisSchema,
   analysisSummarySchema,
+  sandboxResultSchema,
+  scriptInputSchema,
+  scriptSchema,
   type Analysis,
   type AnalysisSummary,
   type DecisionInput,
   type Report,
+  type SandboxResult,
 } from '@npm-hunter/core/contract';
 import { z } from 'zod';
 
@@ -81,6 +85,40 @@ export function deleteReport(
 ): Promise<Analysis> {
   const path = `${findingPath(analysisId, findingId)}/report`;
   return request(analysisSchema, path, { method: 'DELETE' });
+}
+
+export async function loadScript(
+  analysisId: string,
+  findingId: string,
+): Promise<string | null> {
+  const path = `${findingPath(analysisId, findingId)}/sandbox`;
+  return (await request(scriptSchema, path)).script;
+}
+
+export async function prepareSandbox(
+  analysisId: string,
+  findingId: string,
+): Promise<string> {
+  const path = `${findingPath(analysisId, findingId)}/sandbox`;
+  return (await request(scriptInputSchema, path, { method: 'POST' })).script;
+}
+
+export async function saveScript(
+  analysisId: string,
+  findingId: string,
+  script: string,
+): Promise<void> {
+  const path = `${findingPath(analysisId, findingId)}/sandbox`;
+  await request(scriptInputSchema, path, sendJson('PUT', { script }));
+}
+
+export function runScript(
+  analysisId: string,
+  findingId: string,
+  script: string,
+): Promise<SandboxResult> {
+  const path = `${findingPath(analysisId, findingId)}/sandbox/run`;
+  return request(sandboxResultSchema, path, sendJson('POST', { script }));
 }
 
 function findingPath(analysisId: string, findingId: string): string {

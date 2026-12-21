@@ -59,6 +59,7 @@ async function ui(): Promise<void> {
   );
   const server = createServer({
     ...engine,
+    sandboxDirectory: join(data, 'sandbox'),
     webDirectory: dirname(page),
     port: PORT,
   });

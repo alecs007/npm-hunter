@@ -78,7 +78,7 @@ const intake = (tarball: Buffer) =>
 
 describe('intakePackage', () => {
   it('writes the files and describes the package', async () => {
-    const ref = await intake(
+    const { ref } = await intake(
       tar(packageJson, { path: 'package/lib/a.js', content: 'a' }),
     );
     expect(ref).toMatchObject({
@@ -217,7 +217,9 @@ describe('intakePackage', () => {
 
   it('reads a package.json that starts with a byte order mark', async () => {
     const content = `\uFEFF${JSON.stringify(manifest)}`;
-    expect(await intake(tar({ ...packageJson, content }))).toMatchObject(spec);
+    expect((await intake(tar({ ...packageJson, content }))).ref).toMatchObject(
+      spec,
+    );
   });
 
   it('refuses a package without an approved license and writes nothing', async () => {

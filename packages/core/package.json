@@ -5,7 +5,10 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": "./dist/index.js",
+    ".": {
+      "source": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
     "./contract": {
       "source": "./src/contract/index.ts",
       "default": "./dist/contract/index.js"

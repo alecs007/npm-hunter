@@ -8,7 +8,7 @@ import type { PackageSpec } from './package-spec.js';
 import { toRepositoryUrl } from './repository-url.js';
 import { readTarball, type PackageFiles } from './read-tarball.js';
 
-const manifestSchema = z.object({
+const manifestSchema = z.looseObject({
   name: z.string(),
   version: z.string(),
   license: z.unknown().optional(),
@@ -19,6 +19,12 @@ const manifestSchema = z.object({
     .catch(undefined),
 });
 
+export type IntakeResult = {
+  ref: PackageRef;
+  manifest: z.infer<typeof manifestSchema>;
+  files: PackageFiles;
+};
+
 /**
  * Downloads a package and writes its files to `directory`, which must not exist
  * yet. Nothing from the package is executed. Nothing is written if a check fails.
@@ -27,7 +33,7 @@ export async function intakePackage(
   spec: PackageSpec,
   directory: string,
   fetcher?: typeof fetch,
-): Promise<PackageRef> {
+): Promise<IntakeResult> {
   const { tarball, integrity } = await fetchPackage(spec, fetcher);
   const files = readTarball(tarball);
 
@@ -45,13 +51,14 @@ export async function intakePackage(
     typeof manifest.repository === 'string'
       ? manifest.repository
       : manifest.repository?.url;
-  return {
+  const ref = {
     name: spec.name,
     version: spec.version,
     integrity,
     license,
     repositoryUrl: repository ? toRepositoryUrl(repository) : null,
   };
+  return { ref, manifest, files };
 }
 
 function readManifest(files: PackageFiles): z.infer<typeof manifestSchema> {

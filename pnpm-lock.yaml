@@ -209,6 +209,12 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1))
 
+  packages/cli:
+    dependencies:
+      '@npm-hunter/core':
+        specifier: workspace:*
+        version: link:../core
+
   packages/core:
     dependencies:
       semver:

@@ -48,9 +48,10 @@ export async function runScript(
       ...[marker, `/work/${basename(path)}`],
     ],
   );
+  // Podman counts in whole seconds and can stop the script slightly early.
   const timedOut =
     exitCode === STOPPED_BY_PODMAN &&
-    Date.now() - startedAt >= timeoutSeconds * 1000;
+    Date.now() - startedAt >= (timeoutSeconds - 1) * 1000;
 
   const lines = output.split('\n');
   const result = lines.findLast((line) => line.startsWith(marker));

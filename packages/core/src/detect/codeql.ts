@@ -26,14 +26,14 @@ export async function createCodeqlDetector(
   const version = await run(executable, ['version', '--format=terse']).catch(
     (cause: unknown) => {
       throw new Error(
-        `CodeQL ${CODEQL_VERSION} is not installed at ${executable}`,
+        `CodeQL is not installed at ${executable}. Install it with: npm-hunter setup`,
         { cause },
       );
     },
   );
   if (version.trim() !== CODEQL_VERSION) {
     throw new Error(
-      `Expected CodeQL ${CODEQL_VERSION}, but found ${version.trim()}`,
+      `Expected CodeQL ${CODEQL_VERSION}, but found ${version.trim()}. Replace it with: npm-hunter setup`,
     );
   }
 

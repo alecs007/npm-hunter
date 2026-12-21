@@ -3,10 +3,10 @@ import {
   CODEQL_TERMS_URL,
   createCodeqlDetector,
   installCodeql,
+  printable,
 } from '@npm-hunter/core';
 import { dirname } from 'node:path';
 import { createInterface } from 'node:readline/promises';
-import { printable } from './format-analysis.js';
 
 /** Installs CodeQL after the user has read and accepted its terms. */
 export async function setup(executable: string): Promise<void> {

@@ -136,6 +136,19 @@ describe('analysisSchema', () => {
     ]);
   });
 
+  it('does not let a run for one finding confirm another', () => {
+    const [first] = analysis().findings;
+    if (!first) throw new Error('Expected a finding');
+    const mixed = analysis({
+      findings: [first, { ...first, id: 'f2' }],
+      runs: [{ ...run, findingId: 'f2' }],
+      decisions: [confirmed],
+    });
+    expect(problems(mixed)).toEqual([
+      'Confirming requires a sandbox run that observed pollution',
+    ]);
+  });
+
   it.each([
     ['undecided', []],
     ['rejected', [{ ...confirmed, outcome: 'rejected' as const }]],

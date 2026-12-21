@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import type { Analysis, Decision } from '@npm-hunter/core/contract';
+import { useEffect, useState } from 'react';
 import { AnalysisView } from './components/analysis-view';
+import { FindingDetail } from './components/finding-detail';
 import { fixtures } from './fixtures';
+import { findingHash, useHash } from './use-hash';
 
 // Until the engine is connected, the page shows a fixture chosen here or with ?fixture=name.
 export function App() {
@@ -20,6 +23,7 @@ export function App() {
             className="text-foreground bg-background rounded-md border px-2 py-1"
             value={name}
             onChange={(event) => {
+              window.location.hash = '';
               setName(event.target.value);
             }}
           >
@@ -31,11 +35,44 @@ export function App() {
       </header>
       <main>
         {analysis ? (
-          <AnalysisView analysis={analysis} />
+          <Page key={name} initial={analysis} />
         ) : (
           `No sample named "${name}"`
         )}
       </main>
     </div>
+  );
+}
+
+function Page({ initial }: { initial: Analysis }) {
+  // Decisions are lost on reload until the engine can save them.
+  const [analysis, setAnalysis] = useState(initial);
+  const hash = useHash();
+  const finding = analysis.findings.find(({ id }) => findingHash(id) === hash);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [hash]);
+
+  if (!finding) return <AnalysisView analysis={analysis} />;
+
+  const decide = (decision: Decision) => {
+    setAnalysis((current) => ({
+      ...current,
+      decisions: [
+        ...current.decisions.filter(
+          ({ findingId }) => findingId !== decision.findingId,
+        ),
+        decision,
+      ],
+    }));
+  };
+  return (
+    <FindingDetail
+      key={finding.id}
+      analysis={analysis}
+      finding={finding}
+      onDecide={decide}
+    />
   );
 }

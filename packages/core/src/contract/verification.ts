@@ -22,3 +22,10 @@ export const decisionSchema = z.strictObject({
   decidedAt: z.iso.datetime(),
 });
 export type Decision = z.infer<typeof decisionSchema>;
+
+/** Whether any sandbox run observed pollution. Required before confirming a finding. */
+export function isReproduced(runs: SandboxRun[], findingId: string): boolean {
+  return runs.some(
+    (run) => run.findingId === findingId && run.pollutedKeys.length > 0,
+  );
+}

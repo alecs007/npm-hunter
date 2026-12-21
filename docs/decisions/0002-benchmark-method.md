@@ -34,11 +34,13 @@ Held-out pairs are labelled only after the custom queries are finished. Their fi
 ## Scoring
 
 - **Recall:** the share of vulnerable versions with a finding at a labelled write.
-- **Patched-quiet rate:** the share of patched versions without a finding at the labelled write.
+- **Patched-quiet rate:** the share of patched versions without a finding at the labelled write. Read it together with recall, because a tool that finds nothing scores 100%.
 - **Precision:** computed from these two only, and reported as precision on these pairs. It says nothing about precision on arbitrary packages.
 - Findings elsewhere in a package are counted separately as unlabelled, because nobody checked them.
 
-Rates are published with 95% confidence intervals.
+A scan that fails counts as a miss on a vulnerable version, and is not counted as quiet on a patched one.
+
+Rates are published with 95% confidence intervals, using the Wilson score. Published results contain only the number of unlabelled findings, not their location, because one of them could be a vulnerability that nobody has reported.
 
 ## Limits
 

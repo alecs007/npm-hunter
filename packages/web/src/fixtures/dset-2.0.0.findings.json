@@ -1,0 +1,208 @@
+[
+  {
+    "id": "dist/dset.js:6:7:6:8",
+    "sink": {
+      "file": "dist/dset.js",
+      "startLine": 6,
+      "startColumn": 7,
+      "endLine": 6,
+      "endColumn": 8,
+      "snippet": {
+        "startLine": 4,
+        "text": "\tfor (; i < l; ++i) {\n\t\tx = t[keys[i]];\n\t\tt = t[keys[i]] = (i === l - 1 ? val : (x == null ? (+keys[i + 1] > -1 ? [] : {}) : x));\n\t}\n}\n"
+      }
+    },
+    "matches": [
+      {
+        "ruleId": "js/prototype-polluting-assignment",
+        "message": "This assignment may alter Object.prototype if a malicious '__proto__' string is injected from library input.",
+        "path": [
+          {
+            "file": "dist/dset.js",
+            "startLine": 1,
+            "startColumn": 33,
+            "endLine": 1,
+            "endColumn": 37,
+            "snippet": {
+              "startLine": 1,
+              "text": "module.exports = function (obj, keys, val) {\n\tkeys.split && (keys=keys.split('.'));\n\tvar i=0, l=keys.length, t=obj, x;\n"
+            }
+          },
+          {
+            "file": "dist/dset.js",
+            "startLine": 5,
+            "startColumn": 9,
+            "endLine": 5,
+            "endColumn": 13,
+            "snippet": {
+              "startLine": 3,
+              "text": "\tvar i=0, l=keys.length, t=obj, x;\n\tfor (; i < l; ++i) {\n\t\tx = t[keys[i]];\n\t\tt = t[keys[i]] = (i === l - 1 ? val : (x == null ? (+keys[i + 1] > -1 ? [] : {}) : x));\n\t}\n"
+            }
+          },
+          {
+            "file": "dist/dset.js",
+            "startLine": 5,
+            "startColumn": 9,
+            "endLine": 5,
+            "endColumn": 16,
+            "snippet": {
+              "startLine": 3,
+              "text": "\tvar i=0, l=keys.length, t=obj, x;\n\tfor (; i < l; ++i) {\n\t\tx = t[keys[i]];\n\t\tt = t[keys[i]] = (i === l - 1 ? val : (x == null ? (+keys[i + 1] > -1 ? [] : {}) : x));\n\t}\n"
+            }
+          },
+          {
+            "file": "dist/dset.js",
+            "startLine": 5,
+            "startColumn": 7,
+            "endLine": 5,
+            "endColumn": 17,
+            "snippet": {
+              "startLine": 3,
+              "text": "\tvar i=0, l=keys.length, t=obj, x;\n\tfor (; i < l; ++i) {\n\t\tx = t[keys[i]];\n\t\tt = t[keys[i]] = (i === l - 1 ? val : (x == null ? (+keys[i + 1] > -1 ? [] : {}) : x));\n\t}\n"
+            }
+          },
+          {
+            "file": "dist/dset.js",
+            "startLine": 5,
+            "startColumn": 3,
+            "endLine": 5,
+            "endColumn": 4,
+            "snippet": {
+              "startLine": 3,
+              "text": "\tvar i=0, l=keys.length, t=obj, x;\n\tfor (; i < l; ++i) {\n\t\tx = t[keys[i]];\n\t\tt = t[keys[i]] = (i === l - 1 ? val : (x == null ? (+keys[i + 1] > -1 ? [] : {}) : x));\n\t}\n"
+            }
+          },
+          {
+            "file": "dist/dset.js",
+            "startLine": 6,
+            "startColumn": 86,
+            "endLine": 6,
+            "endColumn": 87,
+            "snippet": {
+              "startLine": 4,
+              "text": "\tfor (; i < l; ++i) {\n\t\tx = t[keys[i]];\n\t\tt = t[keys[i]] = (i === l - 1 ? val : (x == null ? (+keys[i + 1] > -1 ? [] : {}) : x));\n\t}\n}\n"
+            }
+          },
+          {
+            "file": "dist/dset.js",
+            "startLine": 6,
+            "startColumn": 20,
+            "endLine": 6,
+            "endColumn": 89,
+            "snippet": {
+              "startLine": 4,
+              "text": "\tfor (; i < l; ++i) {\n\t\tx = t[keys[i]];\n\t\tt = t[keys[i]] = (i === l - 1 ? val : (x == null ? (+keys[i + 1] > -1 ? [] : {}) : x));\n\t}\n}\n"
+            }
+          },
+          {
+            "file": "dist/dset.js",
+            "startLine": 6,
+            "startColumn": 3,
+            "endLine": 6,
+            "endColumn": 4,
+            "snippet": {
+              "startLine": 4,
+              "text": "\tfor (; i < l; ++i) {\n\t\tx = t[keys[i]];\n\t\tt = t[keys[i]] = (i === l - 1 ? val : (x == null ? (+keys[i + 1] > -1 ? [] : {}) : x));\n\t}\n}\n"
+            }
+          },
+          {
+            "file": "dist/dset.js",
+            "startLine": 6,
+            "startColumn": 7,
+            "endLine": 6,
+            "endColumn": 8,
+            "snippet": {
+              "startLine": 4,
+              "text": "\tfor (; i < l; ++i) {\n\t\tx = t[keys[i]];\n\t\tt = t[keys[i]] = (i === l - 1 ? val : (x == null ? (+keys[i + 1] > -1 ? [] : {}) : x));\n\t}\n}\n"
+            }
+          }
+        ]
+      },
+      {
+        "ruleId": "js/prototype-pollution-utility",
+        "message": "The property chain here is recursively assigned to t without guarding against prototype pollution.",
+        "path": [
+          {
+            "file": "dist/dset.js",
+            "startLine": 5,
+            "startColumn": 9,
+            "endLine": 5,
+            "endColumn": 16,
+            "snippet": {
+              "startLine": 3,
+              "text": "\tvar i=0, l=keys.length, t=obj, x;\n\tfor (; i < l; ++i) {\n\t\tx = t[keys[i]];\n\t\tt = t[keys[i]] = (i === l - 1 ? val : (x == null ? (+keys[i + 1] > -1 ? [] : {}) : x));\n\t}\n"
+            }
+          },
+          {
+            "file": "dist/dset.js",
+            "startLine": 5,
+            "startColumn": 7,
+            "endLine": 5,
+            "endColumn": 17,
+            "snippet": {
+              "startLine": 3,
+              "text": "\tvar i=0, l=keys.length, t=obj, x;\n\tfor (; i < l; ++i) {\n\t\tx = t[keys[i]];\n\t\tt = t[keys[i]] = (i === l - 1 ? val : (x == null ? (+keys[i + 1] > -1 ? [] : {}) : x));\n\t}\n"
+            }
+          },
+          {
+            "file": "dist/dset.js",
+            "startLine": 5,
+            "startColumn": 3,
+            "endLine": 5,
+            "endColumn": 4,
+            "snippet": {
+              "startLine": 3,
+              "text": "\tvar i=0, l=keys.length, t=obj, x;\n\tfor (; i < l; ++i) {\n\t\tx = t[keys[i]];\n\t\tt = t[keys[i]] = (i === l - 1 ? val : (x == null ? (+keys[i + 1] > -1 ? [] : {}) : x));\n\t}\n"
+            }
+          },
+          {
+            "file": "dist/dset.js",
+            "startLine": 6,
+            "startColumn": 86,
+            "endLine": 6,
+            "endColumn": 87,
+            "snippet": {
+              "startLine": 4,
+              "text": "\tfor (; i < l; ++i) {\n\t\tx = t[keys[i]];\n\t\tt = t[keys[i]] = (i === l - 1 ? val : (x == null ? (+keys[i + 1] > -1 ? [] : {}) : x));\n\t}\n}\n"
+            }
+          },
+          {
+            "file": "dist/dset.js",
+            "startLine": 6,
+            "startColumn": 3,
+            "endLine": 6,
+            "endColumn": 4,
+            "snippet": {
+              "startLine": 4,
+              "text": "\tfor (; i < l; ++i) {\n\t\tx = t[keys[i]];\n\t\tt = t[keys[i]] = (i === l - 1 ? val : (x == null ? (+keys[i + 1] > -1 ? [] : {}) : x));\n\t}\n}\n"
+            }
+          },
+          {
+            "file": "dist/dset.js",
+            "startLine": 6,
+            "startColumn": 7,
+            "endLine": 6,
+            "endColumn": 8,
+            "snippet": {
+              "startLine": 4,
+              "text": "\tfor (; i < l; ++i) {\n\t\tx = t[keys[i]];\n\t\tt = t[keys[i]] = (i === l - 1 ? val : (x == null ? (+keys[i + 1] > -1 ? [] : {}) : x));\n\t}\n}\n"
+            }
+          }
+        ]
+      }
+    ],
+    "copies": [
+      {
+        "file": "dist/dset.es.js",
+        "startLine": 6,
+        "startColumn": 7,
+        "endLine": 6,
+        "endColumn": 8,
+        "snippet": {
+          "startLine": 4,
+          "text": "\tfor (; i < l; ++i) {\n\t\tx = t[keys[i]];\n\t\tt = t[keys[i]] = (i === l - 1 ? val : (x == null ? (+keys[i + 1] > -1 ? [] : {}) : x));\n\t}\n}\n"
+        }
+      }
+    ]
+  }
+]

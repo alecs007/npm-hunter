@@ -4,12 +4,13 @@ import {
   createCodeqlDetector,
   dataDirectory,
   parsePackageSpec,
+  printable,
   startAnalysis,
   type PackageSpec,
 } from '@npm-hunter/core';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { formatAnalysis, printable } from './format-analysis.js';
+import { formatAnalysis } from './format-analysis.js';
 import { createServer } from './server.js';
 import { setup } from './setup.js';
 

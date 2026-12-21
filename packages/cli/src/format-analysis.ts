@@ -1,3 +1,4 @@
+import { printable } from '@npm-hunter/core';
 import type {
   Analysis,
   CodeLocation,
@@ -51,12 +52,4 @@ function formatSnippet({
       const marker = line >= startLine && line <= endLine ? '>' : ' ';
       return `  ${marker} ${line.toString().padStart(4)}  ${text}`;
     });
-}
-
-/**
- * Replaces invisible characters. Package code is untrusted, and terminal escape
- * codes in it could otherwise hide or fake output.
- */
-export function printable(text: string): string {
-  return text.replaceAll('\t', '  ').replace(/[^\P{C}\n]/gu, '\uFFFD');
 }

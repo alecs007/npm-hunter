@@ -5,5 +5,7 @@ export {
   CODEQL_TERMS_URL,
   installCodeql,
 } from './detect/install-codeql.js';
+export { intakePackage } from './intake/intake-package.js';
 export { parsePackageSpec, type PackageSpec } from './intake/package-spec.js';
+export { printable } from './printable.js';
 export { AnalysisStore, dataDirectory } from './storage.js';

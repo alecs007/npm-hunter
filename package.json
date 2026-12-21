@@ -15,7 +15,8 @@
     "test": "vitest run",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "npm-hunter": "node packages/cli/dist/main.js"
+    "npm-hunter": "node packages/cli/dist/main.js",
+    "bench": "node packages/bench/dist/main.js"
   },
   "lint-staged": {
     "*.{ts,tsx,js}": [

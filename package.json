@@ -17,11 +17,11 @@
     "format": "prettier --write ."
   },
   "lint-staged": {
-    "*.{ts,js}": [
+    "*.{ts,tsx,js}": [
       "eslint --fix",
       "prettier --write"
     ],
-    "*.{json,md,yaml,yml}": "prettier --write"
+    "*.{json,md,yaml,yml,css,html}": "prettier --write"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
@@ -30,6 +30,7 @@
     "@types/node": "^24.19.5",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
     "prettier": "^3.10.3",

@@ -1,0 +1,437 @@
+[
+  {
+    "id": "dist/index.js:7:7:7:8",
+    "sink": {
+      "file": "dist/index.js",
+      "startLine": 7,
+      "startColumn": 7,
+      "endLine": 7,
+      "endColumn": 8,
+      "snippet": {
+        "startLine": 5,
+        "text": "\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? val : (typeof(x=t[k])===typeof(keys)) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n\t}\n}\n"
+      }
+    },
+    "matches": [
+      {
+        "ruleId": "npm-hunter/type-confusable-guard",
+        "message": "This assignment may alter Object.prototype if a malicious '__proto__' string is injected from library input.",
+        "path": [
+          {
+            "file": "dist/index.js",
+            "startLine": 1,
+            "startColumn": 20,
+            "endLine": 1,
+            "endColumn": 24,
+            "snippet": {
+              "startLine": 1,
+              "text": "function dset(obj, keys, val) {\n\tkeys.split && (keys=keys.split('.'));\n\tvar i=0, l=keys.length, t=obj, x, k;\n"
+            }
+          },
+          {
+            "file": "dist/index.js",
+            "startLine": 5,
+            "startColumn": 7,
+            "endLine": 5,
+            "endColumn": 11,
+            "snippet": {
+              "startLine": 3,
+              "text": "\tvar i=0, l=keys.length, t=obj, x, k;\n\twhile (i < l) {\n\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? val : (typeof(x=t[k])===typeof(keys)) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n"
+            }
+          },
+          {
+            "file": "dist/index.js",
+            "startLine": 5,
+            "startColumn": 7,
+            "endLine": 5,
+            "endColumn": 16,
+            "snippet": {
+              "startLine": 3,
+              "text": "\tvar i=0, l=keys.length, t=obj, x, k;\n\twhile (i < l) {\n\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? val : (typeof(x=t[k])===typeof(keys)) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n"
+            }
+          },
+          {
+            "file": "dist/index.js",
+            "startLine": 5,
+            "startColumn": 3,
+            "endLine": 5,
+            "endColumn": 4,
+            "snippet": {
+              "startLine": 3,
+              "text": "\tvar i=0, l=keys.length, t=obj, x, k;\n\twhile (i < l) {\n\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? val : (typeof(x=t[k])===typeof(keys)) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n"
+            }
+          },
+          {
+            "file": "dist/index.js",
+            "startLine": 7,
+            "startColumn": 44,
+            "endLine": 7,
+            "endColumn": 45,
+            "snippet": {
+              "startLine": 5,
+              "text": "\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? val : (typeof(x=t[k])===typeof(keys)) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n\t}\n}\n"
+            }
+          },
+          {
+            "file": "dist/index.js",
+            "startLine": 7,
+            "startColumn": 42,
+            "endLine": 7,
+            "endColumn": 46,
+            "snippet": {
+              "startLine": 5,
+              "text": "\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? val : (typeof(x=t[k])===typeof(keys)) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n\t}\n}\n"
+            }
+          },
+          {
+            "file": "dist/index.js",
+            "startLine": 7,
+            "startColumn": 40,
+            "endLine": 7,
+            "endColumn": 41,
+            "snippet": {
+              "startLine": 5,
+              "text": "\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? val : (typeof(x=t[k])===typeof(keys)) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n\t}\n}\n"
+            }
+          },
+          {
+            "file": "dist/index.js",
+            "startLine": 7,
+            "startColumn": 66,
+            "endLine": 7,
+            "endColumn": 67,
+            "snippet": {
+              "startLine": 5,
+              "text": "\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? val : (typeof(x=t[k])===typeof(keys)) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n\t}\n}\n"
+            }
+          },
+          {
+            "file": "dist/index.js",
+            "startLine": 7,
+            "startColumn": 14,
+            "endLine": 7,
+            "endColumn": 129,
+            "snippet": {
+              "startLine": 5,
+              "text": "\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? val : (typeof(x=t[k])===typeof(keys)) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n\t}\n}\n"
+            }
+          },
+          {
+            "file": "dist/index.js",
+            "startLine": 7,
+            "startColumn": 3,
+            "endLine": 7,
+            "endColumn": 4,
+            "snippet": {
+              "startLine": 5,
+              "text": "\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? val : (typeof(x=t[k])===typeof(keys)) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n\t}\n}\n"
+            }
+          },
+          {
+            "file": "dist/index.js",
+            "startLine": 7,
+            "startColumn": 7,
+            "endLine": 7,
+            "endColumn": 8,
+            "snippet": {
+              "startLine": 5,
+              "text": "\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? val : (typeof(x=t[k])===typeof(keys)) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n\t}\n}\n"
+            }
+          }
+        ]
+      }
+    ],
+    "copies": [
+      {
+        "file": "dist/index.mjs",
+        "startLine": 7,
+        "startColumn": 7,
+        "endLine": 7,
+        "endColumn": 8,
+        "snippet": {
+          "startLine": 5,
+          "text": "\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? val : (typeof(x=t[k])===typeof(keys)) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n\t}\n}\n"
+        }
+      }
+    ]
+  },
+  {
+    "id": "merge/index.js:10:5:10:6",
+    "sink": {
+      "file": "merge/index.js",
+      "startLine": 10,
+      "startColumn": 5,
+      "endLine": 10,
+      "endColumn": 6,
+      "snippet": {
+        "startLine": 8,
+        "text": "\t\t\tfor (k in b) {\n\t\t\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\t\t\ta[k] = merge(a[k], b[k]);\n\t\t\t}\n\t\t}\n"
+      }
+    },
+    "matches": [
+      {
+        "ruleId": "npm-hunter/type-confusable-guard",
+        "message": "This assignment may alter Object.prototype if a malicious '__proto__' string is injected from library input.",
+        "path": [
+          {
+            "file": "merge/index.js",
+            "startLine": 18,
+            "startColumn": 20,
+            "endLine": 18,
+            "endColumn": 24,
+            "snippet": {
+              "startLine": 16,
+              "text": "}\n\nfunction dset(obj, keys, val) {\n\tkeys.split && (keys=keys.split('.'));\n\tvar i=0, l=keys.length, t=obj, x, k;\n"
+            }
+          },
+          {
+            "file": "merge/index.js",
+            "startLine": 22,
+            "startColumn": 7,
+            "endLine": 22,
+            "endColumn": 11,
+            "snippet": {
+              "startLine": 20,
+              "text": "\tvar i=0, l=keys.length, t=obj, x, k;\n\twhile (i < l) {\n\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? merge(t[k],val) : (typeof(x=t[k])===typeof keys) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n"
+            }
+          },
+          {
+            "file": "merge/index.js",
+            "startLine": 22,
+            "startColumn": 7,
+            "endLine": 22,
+            "endColumn": 16,
+            "snippet": {
+              "startLine": 20,
+              "text": "\tvar i=0, l=keys.length, t=obj, x, k;\n\twhile (i < l) {\n\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? merge(t[k],val) : (typeof(x=t[k])===typeof keys) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n"
+            }
+          },
+          {
+            "file": "merge/index.js",
+            "startLine": 22,
+            "startColumn": 3,
+            "endLine": 22,
+            "endColumn": 4,
+            "snippet": {
+              "startLine": 20,
+              "text": "\tvar i=0, l=keys.length, t=obj, x, k;\n\twhile (i < l) {\n\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? merge(t[k],val) : (typeof(x=t[k])===typeof keys) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n"
+            }
+          },
+          {
+            "file": "merge/index.js",
+            "startLine": 24,
+            "startColumn": 34,
+            "endLine": 24,
+            "endColumn": 35,
+            "snippet": {
+              "startLine": 22,
+              "text": "\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? merge(t[k],val) : (typeof(x=t[k])===typeof keys) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n\t}\n}\n"
+            }
+          },
+          {
+            "file": "merge/index.js",
+            "startLine": 24,
+            "startColumn": 32,
+            "endLine": 24,
+            "endColumn": 36,
+            "snippet": {
+              "startLine": 22,
+              "text": "\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? merge(t[k],val) : (typeof(x=t[k])===typeof keys) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n\t}\n}\n"
+            }
+          },
+          {
+            "file": "merge/index.js",
+            "startLine": 1,
+            "startColumn": 16,
+            "endLine": 1,
+            "endColumn": 17,
+            "snippet": {
+              "startLine": 1,
+              "text": "function merge(a, b, k) {\n\tif (typeof a === 'object' && typeof b === 'object')  {\n\t\tif (Array.isArray(a) && Array.isArray(b)) {\n"
+            }
+          },
+          {
+            "file": "merge/index.js",
+            "startLine": 10,
+            "startColumn": 5,
+            "endLine": 10,
+            "endColumn": 6,
+            "snippet": {
+              "startLine": 8,
+              "text": "\t\t\tfor (k in b) {\n\t\t\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\t\t\ta[k] = merge(a[k], b[k]);\n\t\t\t}\n\t\t}\n"
+            }
+          }
+        ]
+      }
+    ],
+    "copies": [
+      {
+        "file": "merge/index.mjs",
+        "startLine": 10,
+        "startColumn": 5,
+        "endLine": 10,
+        "endColumn": 6,
+        "snippet": {
+          "startLine": 8,
+          "text": "\t\t\tfor (k in b) {\n\t\t\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\t\t\ta[k] = merge(a[k], b[k]);\n\t\t\t}\n\t\t}\n"
+        }
+      }
+    ]
+  },
+  {
+    "id": "merge/index.js:24:7:24:8",
+    "sink": {
+      "file": "merge/index.js",
+      "startLine": 24,
+      "startColumn": 7,
+      "endLine": 24,
+      "endColumn": 8,
+      "snippet": {
+        "startLine": 22,
+        "text": "\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? merge(t[k],val) : (typeof(x=t[k])===typeof keys) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n\t}\n}\n"
+      }
+    },
+    "matches": [
+      {
+        "ruleId": "npm-hunter/type-confusable-guard",
+        "message": "This assignment may alter Object.prototype if a malicious '__proto__' string is injected from library input.",
+        "path": [
+          {
+            "file": "merge/index.js",
+            "startLine": 18,
+            "startColumn": 20,
+            "endLine": 18,
+            "endColumn": 24,
+            "snippet": {
+              "startLine": 16,
+              "text": "}\n\nfunction dset(obj, keys, val) {\n\tkeys.split && (keys=keys.split('.'));\n\tvar i=0, l=keys.length, t=obj, x, k;\n"
+            }
+          },
+          {
+            "file": "merge/index.js",
+            "startLine": 22,
+            "startColumn": 7,
+            "endLine": 22,
+            "endColumn": 11,
+            "snippet": {
+              "startLine": 20,
+              "text": "\tvar i=0, l=keys.length, t=obj, x, k;\n\twhile (i < l) {\n\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? merge(t[k],val) : (typeof(x=t[k])===typeof keys) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n"
+            }
+          },
+          {
+            "file": "merge/index.js",
+            "startLine": 22,
+            "startColumn": 7,
+            "endLine": 22,
+            "endColumn": 16,
+            "snippet": {
+              "startLine": 20,
+              "text": "\tvar i=0, l=keys.length, t=obj, x, k;\n\twhile (i < l) {\n\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? merge(t[k],val) : (typeof(x=t[k])===typeof keys) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n"
+            }
+          },
+          {
+            "file": "merge/index.js",
+            "startLine": 22,
+            "startColumn": 3,
+            "endLine": 22,
+            "endColumn": 4,
+            "snippet": {
+              "startLine": 20,
+              "text": "\tvar i=0, l=keys.length, t=obj, x, k;\n\twhile (i < l) {\n\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? merge(t[k],val) : (typeof(x=t[k])===typeof keys) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n"
+            }
+          },
+          {
+            "file": "merge/index.js",
+            "startLine": 24,
+            "startColumn": 56,
+            "endLine": 24,
+            "endColumn": 57,
+            "snippet": {
+              "startLine": 22,
+              "text": "\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? merge(t[k],val) : (typeof(x=t[k])===typeof keys) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n\t}\n}\n"
+            }
+          },
+          {
+            "file": "merge/index.js",
+            "startLine": 24,
+            "startColumn": 54,
+            "endLine": 24,
+            "endColumn": 58,
+            "snippet": {
+              "startLine": 22,
+              "text": "\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? merge(t[k],val) : (typeof(x=t[k])===typeof keys) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n\t}\n}\n"
+            }
+          },
+          {
+            "file": "merge/index.js",
+            "startLine": 24,
+            "startColumn": 52,
+            "endLine": 24,
+            "endColumn": 53,
+            "snippet": {
+              "startLine": 22,
+              "text": "\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? merge(t[k],val) : (typeof(x=t[k])===typeof keys) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n\t}\n}\n"
+            }
+          },
+          {
+            "file": "merge/index.js",
+            "startLine": 24,
+            "startColumn": 77,
+            "endLine": 24,
+            "endColumn": 78,
+            "snippet": {
+              "startLine": 22,
+              "text": "\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? merge(t[k],val) : (typeof(x=t[k])===typeof keys) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n\t}\n}\n"
+            }
+          },
+          {
+            "file": "merge/index.js",
+            "startLine": 24,
+            "startColumn": 14,
+            "endLine": 24,
+            "endColumn": 140,
+            "snippet": {
+              "startLine": 22,
+              "text": "\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? merge(t[k],val) : (typeof(x=t[k])===typeof keys) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n\t}\n}\n"
+            }
+          },
+          {
+            "file": "merge/index.js",
+            "startLine": 24,
+            "startColumn": 3,
+            "endLine": 24,
+            "endColumn": 4,
+            "snippet": {
+              "startLine": 22,
+              "text": "\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? merge(t[k],val) : (typeof(x=t[k])===typeof keys) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n\t}\n}\n"
+            }
+          },
+          {
+            "file": "merge/index.js",
+            "startLine": 24,
+            "startColumn": 7,
+            "endLine": 24,
+            "endColumn": 8,
+            "snippet": {
+              "startLine": 22,
+              "text": "\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? merge(t[k],val) : (typeof(x=t[k])===typeof keys) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n\t}\n}\n"
+            }
+          }
+        ]
+      }
+    ],
+    "copies": [
+      {
+        "file": "merge/index.mjs",
+        "startLine": 24,
+        "startColumn": 7,
+        "endLine": 24,
+        "endColumn": 8,
+        "snippet": {
+          "startLine": 22,
+          "text": "\t\tk = keys[i++];\n\t\tif (k === '__proto__' || k === 'constructor' || k === 'prototype') break;\n\t\tt = t[k] = (i === l) ? merge(t[k],val) : (typeof(x=t[k])===typeof keys) ? x : (keys[i]*0 !== 0 || !!~(''+keys[i]).indexOf('.')) ? {} : [];\n\t}\n}\n"
+        }
+      }
+    ]
+  }
+]

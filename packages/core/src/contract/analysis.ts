@@ -2,7 +2,11 @@ import { z } from 'zod';
 import { findingSchema } from './finding.js';
 import { reportSchema } from './report.js';
 import { triageSchema } from './triage.js';
-import { decisionSchema, sandboxRunSchema } from './verification.js';
+import {
+  decisionSchema,
+  isReproduced,
+  sandboxRunSchema,
+} from './verification.js';
 
 export const packageRefSchema = z.strictObject({
   name: z.string().min(1),
@@ -71,16 +75,11 @@ export const analysisSchema = z
       });
     }
 
-    const polluted = new Set(
-      analysis.runs
-        .filter((run) => run.pollutedKeys.length > 0)
-        .map((run) => run.findingId),
-    );
     const confirmed = new Set<string>();
     analysis.decisions.forEach(({ findingId, outcome }, index) => {
       if (outcome !== 'confirmed') return;
       confirmed.add(findingId);
-      if (!polluted.has(findingId)) {
+      if (!isReproduced(analysis.runs, findingId)) {
         reject(
           ['decisions', index],
           'Confirming requires a sandbox run that observed pollution',

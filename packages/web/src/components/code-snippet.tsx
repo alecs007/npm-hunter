@@ -6,7 +6,7 @@ export function CodeSnippet({ location }: { location: CodeLocation }) {
   const { snippet, startLine, endLine } = location;
   const lines = snippet.text.replace(/\n$/, '').split('\n');
   return (
-    <pre className="bg-muted/50 mt-3 overflow-x-auto border-y py-2 text-xs leading-5 [tab-size:2]">
+    <pre className="bg-muted/50 overflow-x-auto py-2 text-xs leading-5 [tab-size:2]">
       <code className="block w-max min-w-full">
         {lines.map((text, index) => {
           const line = snippet.startLine + index;

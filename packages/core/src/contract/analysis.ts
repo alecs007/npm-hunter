@@ -99,6 +99,13 @@ export const analysisSchema = z
   });
 export type Analysis = z.infer<typeof analysisSchema>;
 
+/** The answer to a sandbox run: the updated analysis and what the script printed. */
+export const sandboxResultSchema = z.strictObject({
+  analysis: analysisSchema,
+  output: z.string(),
+});
+export type SandboxResult = z.infer<typeof sandboxResultSchema>;
+
 /** One row in the list of analyses. */
 export const analysisSummarySchema = z.strictObject({
   id: z.string(),

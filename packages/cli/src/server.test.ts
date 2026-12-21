@@ -1,11 +1,27 @@
-import { AnalysisStore, type StartedAnalysis } from '@npm-hunter/core';
+import {
+  AnalysisStore,
+  SANDBOX_IMAGE,
+  type StartedAnalysis,
+} from '@npm-hunter/core';
 import type { Analysis } from '@npm-hunter/core/contract';
 import type { FastifyInstance, InjectOptions } from 'fastify';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createServer } from './server.js';
+
+const hasPodman =
+  process.env['CI'] !== undefined ||
+  spawnSync('podman', ['--version']).status === 0;
 
 const host = '127.0.0.1:4770';
 const origin = `http://${host}`;
@@ -72,6 +88,7 @@ beforeEach(() => {
       requested.push(`${name}@${version}`);
       return start();
     },
+    sandboxDirectory: join(directory, 'sandbox'),
     webDirectory: directory,
     port: 4770,
   });
@@ -352,4 +369,75 @@ describe('reports', () => {
     expect(message(response)).toContain('Delete the report');
     expect(saved()).toHaveLength(1);
   });
+});
+
+describe('sandbox', () => {
+  const sandboxUrl = `${url}/findings/${encodeURIComponent(findingId)}/sandbox`;
+  const folder = () => join(directory, 'sandbox', running.id);
+  const run = (payload: object) =>
+    send({ method: 'POST', url: `${sandboxUrl}/run`, payload });
+
+  // Creating the folder stands for the installation, so these tests need no network.
+  const install = () => {
+    mkdirSync(folder(), { recursive: true });
+    chmodSync(folder(), 0o755);
+  };
+
+  it('creates a script, and saves changes to it', async () => {
+    store.add(done);
+    install();
+    expect((await send({ url: sandboxUrl })).json()).toEqual({ script: null });
+
+    const created = await send({ method: 'POST', url: sandboxUrl });
+    expect(created.body).toContain('TODO');
+    expect((await send({ url: sandboxUrl })).json()).toEqual(created.json());
+
+    const payload = { script: 'changed' };
+    await send({ method: 'PUT', url: sandboxUrl, payload });
+    expect((await send({ url: sandboxUrl })).json()).toEqual(payload);
+  });
+
+  it('refuses to save or run before the sandbox is set up', async () => {
+    store.add(done);
+    const payload = { script: 'x' };
+    for (const response of [
+      await send({ method: 'PUT', url: sandboxUrl, payload }),
+      await run(payload),
+    ]) {
+      expect(response.statusCode).toBe(409);
+      expect(message(response)).toContain('Set up the sandbox first');
+    }
+    expect(existsSync(folder())).toBe(false);
+  });
+
+  it('refuses a finding that does not exist', async () => {
+    store.add(done);
+    const other = `${url}/findings/${encodeURIComponent('../../x')}/sandbox`;
+    expect((await send({ url: other })).statusCode).toBe(404);
+    expect((await send({ method: 'POST', url: other })).statusCode).toBe(404);
+  });
+
+  it.skipIf(!hasPodman)(
+    'runs the script it receives, one at a time, and saves the result',
+    async () => {
+      const pull = ['pull', '--quiet', '--policy=missing', SANDBOX_IMAGE];
+      expect(spawnSync('podman', pull).status).toBe(0);
+      store.add(done);
+      install();
+      await send({ method: 'POST', url: sandboxUrl });
+      const payload = {
+        script: `export default () => { console.log('hi \u001b[2J'); Object.prototype.polluted = 1; };`,
+      };
+      const [first, second] = await Promise.all([run(payload), run(payload)]);
+      expect([first.statusCode, second.statusCode].sort()).toEqual([200, 409]);
+
+      const answer = first.statusCode === 200 ? first : second;
+      expect(answer.json()).toMatchObject({ output: 'hi \uFFFD[2J' });
+      expect(store.get(running.id)?.runs).toMatchObject([
+        { findingId, pollutedKeys: ['polluted'] },
+      ]);
+      expect((await run(payload)).statusCode).toBe(200);
+    },
+    120_000,
+  );
 });

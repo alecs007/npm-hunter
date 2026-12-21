@@ -6,17 +6,11 @@ import { Textarea } from './ui/textarea';
 
 type Props = {
   reproduced: boolean;
-  sandboxCommand: string;
   decision: Decision | undefined;
   onDecide: (decision: DecisionInput) => Promise<void>;
 };
 
-export function DecisionForm({
-  reproduced,
-  sandboxCommand,
-  decision,
-  onDecide,
-}: Props) {
+export function DecisionForm({ reproduced, decision, onDecide }: Props) {
   const [note, setNote] = useState(decision?.note ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
@@ -68,14 +62,9 @@ export function DecisionForm({
         </Button>
       </div>
       <p id="confirm-help" className="text-muted-foreground text-sm">
-        {reproduced ? (
-          'A sandbox run polluted Object.prototype, so you can confirm this finding.'
-        ) : (
-          <>
-            To confirm, first reproduce the pollution in the sandbox:{' '}
-            <code className="text-foreground break-all">{sandboxCommand}</code>
-          </>
-        )}
+        {reproduced
+          ? 'A sandbox run polluted Object.prototype, so you can confirm this finding.'
+          : 'To confirm, first reproduce the pollution in the sandbox above.'}
       </p>
       {error && (
         <p role="alert" className="text-destructive text-sm">

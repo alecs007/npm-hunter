@@ -15,6 +15,7 @@
     "test": "vitest run",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
+    "start": "pnpm build && node packages/cli/dist/main.js ui",
     "npm-hunter": "node packages/cli/dist/main.js",
     "bench": "node packages/bench/dist/main.js"
   },

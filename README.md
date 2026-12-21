@@ -14,14 +14,18 @@ You need 64-bit Linux, Node.js 24, pnpm and Podman.
 ```sh
 pnpm install
 pnpm build
-pnpm npm-hunter setup   # installs CodeQL after you accept its terms
-pnpm npm-hunter ui      # then open http://127.0.0.1:4770
+pnpm npm-hunter setup   # once: installs CodeQL after you accept its terms
+pnpm start              # then open http://127.0.0.1:4770
 ```
 
-1. **Analyse** an exact version, such as `dset@2.0.0`, in the web interface or with `pnpm npm-hunter analyze dset@2.0.0`.
-2. **Reproduce** a finding by its number. `pnpm npm-hunter sandbox prepare dset@2.0.0 1` creates a script. Write the attack in it, then run `pnpm npm-hunter sandbox run dset@2.0.0 1`.
-3. **Decide** in the web interface. You can confirm a finding only after the sandbox observed pollution.
+Everything else happens in the web interface:
+
+1. **Analyse** one exact version, such as `dset@2.0.0`.
+2. **Reproduce** a finding. The sandbox installs the package and gives you a script. Write the attack in it and run it.
+3. **Decide.** You can confirm a finding only after the sandbox observed pollution.
 4. **Report** it privately. npm-hunter drafts the report, and you complete and send it.
+
+The same steps are available as commands. `pnpm npm-hunter` lists them.
 
 ## Status
 

@@ -11,12 +11,14 @@ import { CodePath } from './code-path';
 import { CodeSnippet } from './code-snippet';
 import { DecisionForm } from './decision-form';
 import { ReportEditor } from './report-editor';
+import { SandboxPanel, type SandboxActions } from './sandbox-panel';
 import { triageText, VerdictBadge } from './verdict-badge';
 
 type Props = {
   analysis: Analysis;
   finding: Finding;
   onDecide: (decision: DecisionInput) => Promise<void>;
+  sandbox: SandboxActions;
   onCreateReport: () => Promise<void>;
   onSaveReport: (report: Report) => Promise<void>;
   onDeleteReport: () => Promise<void>;
@@ -26,6 +28,7 @@ export function FindingDetail({
   analysis,
   finding,
   onDecide,
+  sandbox,
   onCreateReport,
   onSaveReport,
   onDeleteReport,
@@ -37,8 +40,6 @@ export function FindingDetail({
   const decision = analysis.decisions.find(
     ({ findingId }) => findingId === finding.id,
   );
-  const { name, version } = analysis.package;
-  const number = analysis.findings.indexOf(finding) + 1;
   return (
     <article className="space-y-8">
       <header>
@@ -84,10 +85,18 @@ export function FindingDetail({
         </Section>
       ))}
 
+      <Section title="Try to reproduce it">
+        <SandboxPanel
+          lastRun={analysis.runs.findLast(
+            ({ findingId }) => findingId === finding.id,
+          )}
+          actions={sandbox}
+        />
+      </Section>
+
       <Section title="Your decision">
         <DecisionForm
           reproduced={isReproduced(analysis.runs, finding.id)}
-          sandboxCommand={`npm-hunter sandbox prepare ${name}@${version} ${number.toString()}`}
           decision={decision}
           onDecide={onDecide}
         />

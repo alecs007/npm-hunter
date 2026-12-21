@@ -54,7 +54,7 @@ describe('formatAnalysis', () => {
         'example@1.0.0 (MIT license, CodeQL 2.27.7)',
         '1 finding',
         '',
-        'dist/a.js:6',
+        '1. dist/a.js:6',
         '  Rules: rule-a',
         '  Same code in: dist/a.mjs',
         '       5    x = t[k];',

@@ -2,12 +2,14 @@
 
 Measures how well detection separates vulnerable npm packages from their fixed versions. The method is described in [decision 0002](../../docs/decisions/0002-benchmark-method.md).
 
+Open the **Benchmark** page of the web interface (`pnpm start`) to see the scores and run it again, or use the command line:
+
 ```sh
 pnpm build
 pnpm bench
 ```
 
-This needs CodeQL, which `pnpm npm-hunter setup` installs. For each development pair in [corpus.json](corpus.json), it:
+This needs CodeQL, which the web interface or `pnpm npm-hunter setup` installs. For each development pair in [corpus.json](corpus.json), it:
 
 1. downloads both versions without running any of their code,
 2. finds the code that the maintainer's fix changed,

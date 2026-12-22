@@ -230,6 +230,9 @@ importers:
       '@fastify/static':
         specifier: ^11.0.0
         version: 11.0.0
+      '@npm-hunter/bench':
+        specifier: workspace:*
+        version: link:../bench
       '@npm-hunter/core':
         specifier: workspace:*
         version: link:../core

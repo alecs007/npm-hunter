@@ -1,4 +1,5 @@
 export * from './analysis.js';
+export * from './benchmark.js';
 export * from './finding.js';
 export * from './report.js';
 export * from './setup.js';

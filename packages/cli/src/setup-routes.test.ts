@@ -34,6 +34,10 @@ beforeEach(() => {
       loadTerms: () => terms(),
       install: (onProgress) => install(onProgress),
     },
+    benchmark: {
+      read: () => Promise.resolve(null),
+      run: () => Promise.reject(new Error('Not used')),
+    },
     sandboxDirectory: join(directory, 'sandbox'),
     webDirectory: directory,
     port: 4770,

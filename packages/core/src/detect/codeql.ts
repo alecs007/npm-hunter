@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
+import type { QuerySet } from '../contract/index.js';
 
 export const CODEQL_VERSION = '2.27.7';
 export const QUERY_PACK_VERSION = '2.5.2';
@@ -11,7 +12,7 @@ const STOCK = `codeql/javascript-queries@${QUERY_PACK_VERSION}:Security/CWE-915`
 /** npm-hunter's queries. The same folder holds them in the source and in the build. */
 const CUSTOM = join(import.meta.dirname, '..', '..', 'queries');
 const CUSTOM_VERSION = '0.1.0';
-const QUERY_SETS = {
+const QUERY_SETS: Record<QuerySet, { specs: string[]; name: string }> = {
   stock: { specs: [STOCK], name: QUERY_PACK_VERSION },
   // Each of npm-hunter's queries replaces the stock query of the same name.
   custom: {
@@ -23,9 +24,6 @@ const QUERY_SETS = {
     name: `${QUERY_PACK_VERSION} with npm-hunter ${CUSTOM_VERSION}`,
   },
 };
-
-/** `stock` runs only GitHub's queries. `custom` replaces two of them with npm-hunter's. */
-export type QuerySet = keyof typeof QUERY_SETS;
 
 const LIMITS = ['--threads=0', '--ram=3072'];
 const TIMEOUT_MS = 15 * 60_000;

@@ -12,6 +12,7 @@ import {
   startAnalysis,
   type PackageSpec,
 } from '@npm-hunter/core';
+import { readResults, runDevelopment } from '@npm-hunter/bench';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formatAnalysis } from './format-analysis.js';
@@ -84,6 +85,7 @@ async function ui(): Promise<void> {
   const server = createServer({
     ...engine,
     codeqlSetup,
+    benchmark: { read: readResults, run: runDevelopment },
     sandboxDirectory: join(data, 'sandbox'),
     webDirectory: dirname(page),
     port: PORT,

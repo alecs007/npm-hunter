@@ -1,0 +1,5 @@
+name: npm-hunter/prototype-pollution-tests
+version: 0.0.0
+extractor: javascript
+dependencies:
+  npm-hunter/prototype-pollution: '*'

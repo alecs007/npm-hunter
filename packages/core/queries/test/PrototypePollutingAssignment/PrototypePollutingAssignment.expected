@@ -1,0 +1,25 @@
+edges
+| set.js:4:45:4:48 | keys | set.js:7:17:7:20 | keys | provenance |  |
+| set.js:7:11:7:13 | key | set.js:9:35:9:37 | key | provenance |  |
+| set.js:7:17:7:20 | keys | set.js:7:17:7:23 | keys[i] | provenance | Config |
+| set.js:7:17:7:23 | keys[i] | set.js:7:11:7:13 | key | provenance |  |
+| set.js:9:5:9:10 | target | set.js:9:14:9:19 | target | provenance |  |
+| set.js:9:5:9:10 | target | set.js:11:3:11:8 | target | provenance |  |
+| set.js:9:28:9:38 | target[key] | set.js:9:28:9:44 | target[key] \|\| {} | provenance |  |
+| set.js:9:28:9:44 | target[key] \|\| {} | set.js:9:5:9:10 | target | provenance |  |
+| set.js:9:35:9:37 | key | set.js:9:28:9:38 | target[key] | provenance | Config |
+nodes
+| set.js:4:45:4:48 | keys | semmle.label | keys |
+| set.js:7:11:7:13 | key | semmle.label | key |
+| set.js:7:17:7:20 | keys | semmle.label | keys |
+| set.js:7:17:7:23 | keys[i] | semmle.label | keys[i] |
+| set.js:9:5:9:10 | target | semmle.label | target |
+| set.js:9:14:9:19 | target | semmle.label | target |
+| set.js:9:28:9:38 | target[key] | semmle.label | target[key] |
+| set.js:9:28:9:44 | target[key] \|\| {} | semmle.label | target[key] \|\| {} |
+| set.js:9:35:9:37 | key | semmle.label | key |
+| set.js:11:3:11:8 | target | semmle.label | target |
+subpaths
+#select
+| set.js:9:14:9:19 | target | set.js:4:45:4:48 | keys | set.js:9:14:9:19 | target | This assignment may alter Object.prototype if a malicious '__proto__' string is injected from $@. | set.js:4:45:4:48 | keys | library input |
+| set.js:11:3:11:8 | target | set.js:4:45:4:48 | keys | set.js:11:3:11:8 | target | This assignment may alter Object.prototype if a malicious '__proto__' string is injected from $@. | set.js:4:45:4:48 | keys | library input |

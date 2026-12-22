@@ -1,5 +1,5 @@
 export { startAnalysis, type StartedAnalysis } from './analyze-package.js';
-export { createCodeqlDetector } from './detect/codeql.js';
+export { createCodeqlDetector, type QuerySet } from './detect/codeql.js';
 export {
   CODEQL_RELEASE,
   CODEQL_TERMS_URL,

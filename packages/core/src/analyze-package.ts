@@ -1,11 +1,7 @@
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Analysis } from './contract/index.js';
-import {
-  CODEQL_VERSION,
-  QUERY_PACK_VERSION,
-  type Detector,
-} from './detect/codeql.js';
+import { CODEQL_VERSION, type Detector } from './detect/codeql.js';
 import { findCoverageWarnings } from './detect/coverage.js';
 import { sarifToFindings } from './detect/sarif-to-findings.js';
 import { intakePackage } from './intake/intake-package.js';
@@ -45,7 +41,7 @@ export async function startAnalysis(
     package: ref,
     status: 'running',
     error: null,
-    engine: { codeql: CODEQL_VERSION, queryPack: QUERY_PACK_VERSION },
+    engine: { codeql: CODEQL_VERSION, queryPack: detector.queryPack },
     warnings: [],
     findings: [],
     triage: [],

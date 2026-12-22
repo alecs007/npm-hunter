@@ -1,0 +1,331 @@
+{
+  "engine": {
+    "codeql": "2.27.7",
+    "queryPack": "2.5.2 with npm-hunter 0.1.0"
+  },
+  "summary": {
+    "recall": {
+      "count": 5,
+      "total": 16,
+      "low": 0.142,
+      "high": 0.556
+    },
+    "patchedQuiet": {
+      "count": 13,
+      "total": 16,
+      "low": 0.57,
+      "high": 0.934
+    },
+    "precision": {
+      "count": 5,
+      "total": 8,
+      "low": 0.306,
+      "high": 0.863
+    },
+    "elsewhere": 6
+  },
+  "pairs": [
+    {
+      "package": "merge-deep",
+      "advisory": "GHSA-r6rj-9ch6-g264",
+      "vulnerable": {
+        "version": "3.0.2",
+        "status": "done",
+        "flagged": true,
+        "elsewhere": 0,
+        "warnings": []
+      },
+      "patched": {
+        "version": "3.0.3",
+        "status": "done",
+        "flagged": false,
+        "elsewhere": 0,
+        "warnings": []
+      }
+    },
+    {
+      "package": "dset",
+      "advisory": "GHSA-q4xc-7cw8-cgfj",
+      "vulnerable": {
+        "version": "2.0.0",
+        "status": "done",
+        "flagged": true,
+        "elsewhere": 0,
+        "warnings": []
+      },
+      "patched": {
+        "version": "2.0.1",
+        "status": "done",
+        "flagged": true,
+        "elsewhere": 0,
+        "warnings": []
+      }
+    },
+    {
+      "package": "set-in",
+      "advisory": "GHSA-6956-83fg-5wc5",
+      "vulnerable": {
+        "version": "2.0.1",
+        "status": "done",
+        "flagged": true,
+        "elsewhere": 0,
+        "warnings": []
+      },
+      "patched": {
+        "version": "2.0.3",
+        "status": "done",
+        "flagged": true,
+        "elsewhere": 0,
+        "warnings": []
+      }
+    },
+    {
+      "package": "ts-deepmerge",
+      "advisory": "GHSA-7qqq-gh2f-wq76",
+      "vulnerable": {
+        "version": "2.0.1",
+        "status": "done",
+        "flagged": false,
+        "elsewhere": 0,
+        "warnings": []
+      },
+      "patched": {
+        "version": "2.0.2",
+        "status": "done",
+        "flagged": false,
+        "elsewhere": 0,
+        "warnings": []
+      }
+    },
+    {
+      "package": "jsondiffpatch",
+      "advisory": "GHSA-j4fx-xxwh-2485",
+      "vulnerable": {
+        "version": "0.7.5",
+        "status": "done",
+        "flagged": false,
+        "elsewhere": 0,
+        "warnings": []
+      },
+      "patched": {
+        "version": "0.7.6",
+        "status": "done",
+        "flagged": false,
+        "elsewhere": 0,
+        "warnings": []
+      }
+    },
+    {
+      "package": "property-expr",
+      "advisory": "GHSA-6fw4-hr69-g3rv",
+      "vulnerable": {
+        "version": "2.0.2",
+        "status": "done",
+        "flagged": false,
+        "elsewhere": 0,
+        "warnings": []
+      },
+      "patched": {
+        "version": "2.0.3",
+        "status": "done",
+        "flagged": false,
+        "elsewhere": 0,
+        "warnings": []
+      }
+    },
+    {
+      "package": "min-dash",
+      "advisory": "GHSA-2m53-83f3-562j",
+      "vulnerable": {
+        "version": "3.8.0",
+        "status": "done",
+        "flagged": false,
+        "elsewhere": 0,
+        "warnings": []
+      },
+      "patched": {
+        "version": "3.8.1",
+        "status": "done",
+        "flagged": false,
+        "elsewhere": 0,
+        "warnings": []
+      }
+    },
+    {
+      "package": "express-fileupload",
+      "advisory": "GHSA-9wcg-jrwf-8gg7",
+      "vulnerable": {
+        "version": "1.1.8",
+        "status": "done",
+        "flagged": false,
+        "elsewhere": 0,
+        "warnings": []
+      },
+      "patched": {
+        "version": "1.1.9",
+        "status": "done",
+        "flagged": false,
+        "elsewhere": 0,
+        "warnings": []
+      }
+    },
+    {
+      "package": "json8-merge-patch",
+      "advisory": "GHSA-8v9x-9xqg-r8mr",
+      "vulnerable": {
+        "version": "1.0.2",
+        "status": "done",
+        "flagged": false,
+        "elsewhere": 0,
+        "warnings": []
+      },
+      "patched": {
+        "version": "1.0.3",
+        "status": "done",
+        "flagged": true,
+        "elsewhere": 0,
+        "warnings": []
+      }
+    },
+    {
+      "package": "immer",
+      "advisory": "GHSA-33f9-j839-rf8h",
+      "vulnerable": {
+        "version": "9.0.5",
+        "status": "done",
+        "flagged": false,
+        "elsewhere": 0,
+        "warnings": [
+          "minified-entry"
+        ]
+      },
+      "patched": {
+        "version": "9.0.6",
+        "status": "done",
+        "flagged": false,
+        "elsewhere": 0,
+        "warnings": [
+          "minified-entry"
+        ]
+      }
+    },
+    {
+      "package": "devalue",
+      "advisory": "GHSA-mwv9-gp5h-frr4",
+      "vulnerable": {
+        "version": "5.6.3",
+        "status": "done",
+        "flagged": false,
+        "elsewhere": 0,
+        "warnings": []
+      },
+      "patched": {
+        "version": "5.6.4",
+        "status": "done",
+        "flagged": false,
+        "elsewhere": 0,
+        "warnings": []
+      }
+    },
+    {
+      "package": "multi-ini",
+      "advisory": "GHSA-67mq-h2r9-rh2m",
+      "vulnerable": {
+        "version": "2.1.1",
+        "status": "done",
+        "flagged": false,
+        "elsewhere": 2,
+        "warnings": []
+      },
+      "patched": {
+        "version": "2.1.2",
+        "status": "done",
+        "flagged": false,
+        "elsewhere": 2,
+        "warnings": []
+      }
+    },
+    {
+      "package": "dotty",
+      "advisory": "GHSA-6g47-63mv-qpgh",
+      "vulnerable": {
+        "version": "0.1.1",
+        "status": "done",
+        "flagged": true,
+        "elsewhere": 1,
+        "warnings": []
+      },
+      "patched": {
+        "version": "0.1.2",
+        "status": "done",
+        "flagged": false,
+        "elsewhere": 1,
+        "warnings": []
+      }
+    },
+    {
+      "package": "i18next-fs-backend",
+      "advisory": "GHSA-2933-q333-qg83",
+      "vulnerable": {
+        "version": "2.6.5",
+        "status": "done",
+        "flagged": false,
+        "elsewhere": 0,
+        "warnings": []
+      },
+      "patched": {
+        "version": "2.6.6",
+        "status": "done",
+        "flagged": false,
+        "elsewhere": 0,
+        "warnings": []
+      }
+    },
+    {
+      "package": "sveltekit-superforms",
+      "advisory": "GHSA-hwmc-4c8j-xxj7",
+      "vulnerable": {
+        "version": "2.27.3",
+        "status": "done",
+        "flagged": false,
+        "elsewhere": 0,
+        "warnings": []
+      },
+      "patched": {
+        "version": "2.27.4",
+        "status": "done",
+        "flagged": false,
+        "elsewhere": 0,
+        "warnings": []
+      }
+    },
+    {
+      "package": "@strikeentco/set",
+      "advisory": "GHSA-39qv-prmh-x37f",
+      "vulnerable": {
+        "version": "1.0.1",
+        "status": "done",
+        "flagged": true,
+        "elsewhere": 0,
+        "warnings": []
+      },
+      "patched": {
+        "version": "1.0.2",
+        "status": "done",
+        "flagged": false,
+        "elsewhere": 0,
+        "warnings": []
+      }
+    }
+  ],
+  "excluded": [
+    {
+      "package": "fast-json-patch",
+      "reason": "more than 500 lines of code changed"
+    },
+    {
+      "package": "jsonpath",
+      "reason": "more than 500 lines of code changed"
+    }
+  ]
+}

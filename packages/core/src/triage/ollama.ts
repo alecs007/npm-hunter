@@ -1,0 +1,53 @@
+import { z } from 'zod';
+import type { TriageModel } from './model.js';
+
+/** Ollama on this computer only, so that no package code leaves it. */
+const OLLAMA_URL = 'http://127.0.0.1:11434';
+/** Room for the prompt and up to 300 lines of code. Ollama's default can cut inputs short. */
+const CONTEXT_TOKENS = 8192;
+
+const tagsSchema = z.object({
+  models: z.array(z.object({ name: z.string(), digest: z.string() })),
+});
+const chatSchema = z.object({ message: z.object({ content: z.string() }) });
+
+/** Uses a model that Ollama serves, with settings that make answers repeatable. */
+export function createOllamaModel(
+  model: string,
+  fetcher: typeof fetch = fetch,
+): TriageModel {
+  return {
+    describe: async () => {
+      const response = await fetcher(`${OLLAMA_URL}/api/tags`).catch(
+        () => undefined,
+      );
+      if (!response?.ok) return null;
+      const { models } = tagsSchema.parse(await response.json());
+      const found = models.find(({ name }) => name === model);
+      return found ? { name: found.name, digest: found.digest } : null;
+    },
+    answer: async ({ system, user, schema, signal }) => {
+      const response = await fetcher(`${OLLAMA_URL}/api/chat`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: 'system', content: system },
+            { role: 'user', content: user },
+          ],
+          format: schema,
+          stream: false,
+          options: { temperature: 0, seed: 0, num_ctx: CONTEXT_TOKENS },
+        }),
+        signal,
+      });
+      if (!response.ok) {
+        throw new Error(
+          `Ollama answered with status ${response.status.toString()}`,
+        );
+      }
+      return chatSchema.parse(await response.json()).message.content;
+    },
+  };
+}

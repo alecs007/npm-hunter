@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -82,6 +83,23 @@ describe('startAnalysis', () => {
       warnings: [],
     });
     expect(await readdir(directory)).toEqual([]);
+  });
+
+  it('triages the findings before it deletes the package', async () => {
+    let received: unknown[] = [];
+    let workspaceExisted = false;
+    const { finished } = await startAnalysis(manifest, {
+      detector: detect(() => Promise.resolve(clean)),
+      workDirectory: directory,
+      triage: (findings, source, packageName) => {
+        received = [findings, packageName];
+        workspaceExisted = existsSync(join(source, '..'));
+        return Promise.resolve([]);
+      },
+    });
+    expect((await finished).status).toBe('done');
+    expect(received).toEqual([[], '@scope/example']);
+    expect(workspaceExisted).toBe(true);
   });
 
   it.each<[string, () => Promise<DetectorOutput>]>([

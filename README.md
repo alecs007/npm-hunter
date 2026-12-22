@@ -26,6 +26,17 @@ Everything else happens in the web interface:
 
 The same steps are available as commands. `pnpm npm-hunter` lists them.
 
+### Optional: triage with a local model
+
+npm-hunter can ask a local model about each finding and list the likely real ones first. It never hides a finding, and you still confirm each one yourself. It uses [Ollama](https://ollama.com) on this computer, and sends nothing elsewhere:
+
+```sh
+ollama serve                    # listens on 127.0.0.1 only
+ollama pull qwen2.5-coder:7b    # once, about 4.7 GB
+```
+
+Without Ollama, findings show as not triaged. The model sees the code along each finding's path without its comments and without the package's name.
+
 ## Status
 
 npm-hunter is in development and has no release yet. The [decisions](docs/decisions) explain how detection was chosen and how it is measured.

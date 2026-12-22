@@ -4,12 +4,14 @@ import {
   CODEQL_RELEASE,
   CODEQL_SIZE,
   createCodeqlDetector,
+  createOllamaModel,
   dataDirectory,
   installCodeql,
   loadCodeqlTerms,
   parsePackageSpec,
   printable,
   startAnalysis,
+  triageFindings,
   type PackageSpec,
 } from '@npm-hunter/core';
 import { readResults, runDevelopment } from '@npm-hunter/bench';
@@ -21,6 +23,8 @@ import * as sandbox from './sandbox.js';
 import { setup } from './setup.js';
 
 const PORT = 4770;
+/** The local model that triages findings, if Ollama serves it. */
+const TRIAGE_MODEL = 'qwen2.5-coder:7b';
 const USAGE = `Usage:
   npm-hunter setup [--accept-terms]     Install CodeQL
   npm-hunter analyze <name>@<version>   Analyse one package
@@ -43,6 +47,13 @@ function createEngine() {
       startAnalysis(spec, {
         detector: await createCodeqlDetector(codeql),
         workDirectory: join(data, 'work'),
+        triage: (findings, source, packageName) =>
+          triageFindings(findings, {
+            model: createOllamaModel(TRIAGE_MODEL),
+            source,
+            packageName,
+            cacheDirectory: join(data, 'triage-cache'),
+          }),
       }),
   };
 }

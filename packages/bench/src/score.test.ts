@@ -79,11 +79,13 @@ describe('summarize', () => {
   const pair = (
     vulnerable: VersionScore,
     patched: VersionScore,
+    patchedStillAffectedBy: string[] = [],
   ): PairScore => ({
     package: 'example',
     advisory: 'GHSA-aaaa-bbbb-cccc',
     vulnerable,
     patched,
+    patchedStillAffectedBy,
   });
 
   it('counts a failed scan as a miss, and never as quiet', () => {
@@ -98,6 +100,22 @@ describe('summarize', () => {
       patchedQuiet: { count: 2, total: 4 },
       precision: { count: 2, total: 3 },
       elsewhere: 8,
+      incompleteFixes: { flagged: 0, total: 0 },
+    });
+  });
+
+  it('counts a flagged incomplete fix neither as quiet nor as a false alarm', () => {
+    const later = ['GHSA-dddd-eeee-ffff'];
+    const summary = summarize([
+      pair(score(true), score(true), later),
+      pair(score(true), score(false), later),
+      pair(score(true), score(true)),
+    ]);
+    expect(summary).toMatchObject({
+      recall: { count: 3, total: 3 },
+      patchedQuiet: { count: 0, total: 1 },
+      precision: { count: 3, total: 4 },
+      incompleteFixes: { flagged: 1, total: 2 },
     });
   });
 

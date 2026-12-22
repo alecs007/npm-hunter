@@ -22,11 +22,11 @@ It takes about 30 seconds per pair and saves the scores in [results](results). I
 
 ## Results on the development pairs
 
-16 of the 18 pairs are scored. Two are left out because their fixes change more than 500 lines.
+16 of the 18 pairs are scored. Two are left out because their fixes change more than 500 lines. In three pairs, a later advisory lists the patched version as still vulnerable. Both query sets still flag two of them, which may be correct, so those three count only in recall.
 
 | Queries                                                        | Recall                           | Patched quiet | Precision on these pairs | Elsewhere |
 | -------------------------------------------------------------- | -------------------------------- | ------------- | ------------------------ | --------- |
-| GitHub stock 2.5.2 ([results](results/development-stock.json)) | 1 of 16 (6%, 95% interval 1–28%) | 13 of 16      | 1 of 4                   | 6         |
-| npm-hunter 0.1.0 ([results](results/development-custom.json))  | 5 of 16 (31%, 14–56%)            | 13 of 16      | 5 of 8                   | 6         |
+| GitHub stock 2.5.2 ([results](results/development-stock.json)) | 1 of 16 (6%, 95% interval 1–28%) | 12 of 13      | 1 of 2                   | 6         |
+| npm-hunter 0.1.0 ([results](results/development-custom.json))  | 5 of 16 (31%, 14–56%)            | 12 of 13      | 5 of 6                   | 6         |
 
 The [queries' README](../core/queries/README.md) explains the changes. The queries were tuned on these pairs, so the numbers above overstate how well they generalise. The held-out pairs give the honest figure.

@@ -1,7 +1,7 @@
 import type { Analysis } from '@npm-hunter/core/contract';
 import { expect, it } from 'vitest';
 import { corpusSchema } from './corpus.js';
-import { formatSummary, runBenchmark } from './run-benchmark.js';
+import { formatScore, formatSummary, runBenchmark } from './run-benchmark.js';
 
 const engine = { codeql: '2.0.0', queryPack: '1.0.0' };
 const common = {
@@ -94,6 +94,24 @@ it('scans only pairs with a dynamic write in the fixed code', async () => {
   expect(formatSummary(results.summary)).toContain(
     'Recall         100% (1 of 1, 95% interval 21% to 100%)',
   );
+});
+
+it('marks a pair whose fix a later advisory found incomplete', () => {
+  const version = {
+    version: '1.0.0',
+    status: 'done' as const,
+    flagged: true,
+    elsewhere: 0,
+    warnings: [],
+  };
+  const line = formatScore({
+    package: 'example',
+    advisory: 'GHSA-aaaa-bbbb-cccc',
+    vulnerable: version,
+    patched: version,
+    patchedStillAffectedBy: ['GHSA-dddd-eeee-ffff'],
+  });
+  expect(line).toMatch(/still flagged.*, fix incomplete$/);
 });
 
 it('compares each version with its own regions', async () => {

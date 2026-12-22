@@ -21,6 +21,8 @@ export const pairScoreSchema = z.strictObject({
   advisory: z.string(),
   vulnerable: versionScoreSchema,
   patched: versionScoreSchema,
+  /** Later advisories that still list the patched version as vulnerable. */
+  patchedStillAffectedBy: z.array(z.string()),
 });
 export type PairScore = z.infer<typeof pairScoreSchema>;
 
@@ -38,6 +40,14 @@ export const summarySchema = z.strictObject({
   patchedQuiet: rateSchema.nullable(),
   precision: rateSchema.nullable(),
   elsewhere: z.int().nonnegative(),
+  /**
+   * Patched versions that a later advisory still lists as vulnerable. A finding in
+   * one may be correct, so they count neither as quiet nor as false alarms.
+   */
+  incompleteFixes: z.strictObject({
+    flagged: z.int().nonnegative(),
+    total: z.int().nonnegative(),
+  }),
 });
 export type Summary = z.infer<typeof summarySchema>;
 

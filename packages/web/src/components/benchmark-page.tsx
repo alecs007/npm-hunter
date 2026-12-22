@@ -134,7 +134,9 @@ export function BenchmarkView({ status, onRun }: Props) {
         <p className="text-muted-foreground text-xs">
           A run takes about 10 minutes, and analyses wait until it finishes.
           Ranges are 95% confidence intervals. Elsewhere counts findings outside
-          the fixed code, which nobody has checked.
+          the fixed code, which nobody has checked. A fixed version that a later
+          advisory still lists as vulnerable counts neither as quiet nor as a
+          false alarm.
         </p>
       </section>
 
@@ -224,18 +226,19 @@ function PairTable({
               const pair = find(custom, name) ?? find(stock, name);
               return (
                 <tr key={name}>
-                  <td className="py-2 pr-4 font-medium break-all">{name}</td>
-                  <td className="py-2 pr-4">
-                    {pair && (
-                      <a
-                        href={`https://github.com/advisories/${encodeURIComponent(pair.advisory)}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="underline"
+                  <td className="py-2 pr-4 break-all">
+                    <span className="font-medium">{name}</span>
+                    {pair?.patchedStillAffectedBy.map((advisory) => (
+                      <span
+                        key={advisory}
+                        className="text-muted-foreground block text-xs"
                       >
-                        {pair.advisory}
-                      </a>
-                    )}
+                        Fix incomplete: <AdvisoryLink advisory={advisory} />
+                      </span>
+                    ))}
+                  </td>
+                  <td className="py-2 pr-4">
+                    {pair && <AdvisoryLink advisory={pair.advisory} />}
                   </td>
                   {[stock, custom].map((results, index) => {
                     const scored = find(results, name);
@@ -263,6 +266,19 @@ function PairTable({
         </p>
       )}
     </section>
+  );
+}
+
+function AdvisoryLink({ advisory }: { advisory: string }) {
+  return (
+    <a
+      href={`https://github.com/advisories/${encodeURIComponent(advisory)}`}
+      target="_blank"
+      rel="noreferrer"
+      className="underline"
+    >
+      {advisory}
+    </a>
   );
 }
 

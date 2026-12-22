@@ -21,6 +21,7 @@ const results = (found: boolean): BenchmarkResults => ({
     patchedQuiet: { count: 1, total: 1, low: 0.21, high: 1 },
     precision: null,
     elsewhere: 2,
+    incompleteFixes: { flagged: 0, total: 1 },
   },
   pairs: [
     {
@@ -28,6 +29,7 @@ const results = (found: boolean): BenchmarkResults => ({
       advisory: 'GHSA-r6rj-9ch6-g264',
       vulnerable: version(found),
       patched: version(false),
+      patchedStillAffectedBy: ['GHSA-aaaa-bbbb-cccc'],
     },
   ],
   excluded: [{ package: 'jsonpath', reason: 'more than 500 lines changed' }],
@@ -50,6 +52,8 @@ describe('BenchmarkView', () => {
     expect(html).toContain('missed, quiet');
     expect(html).toContain('found, quiet');
     expect(html).toContain('jsonpath (more than 500 lines changed)');
+    expect(html).toContain('Fix incomplete: <a');
+    expect(html).toContain('GHSA-aaaa-bbbb-cccc</a>');
     expect(html).not.toContain('disabled=""');
   });
 

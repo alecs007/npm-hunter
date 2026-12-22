@@ -11,18 +11,22 @@
       "high": 0.556
     },
     "patchedQuiet": {
-      "count": 13,
-      "total": 16,
-      "low": 0.57,
-      "high": 0.934
+      "count": 12,
+      "total": 13,
+      "low": 0.667,
+      "high": 0.986
     },
     "precision": {
       "count": 5,
-      "total": 8,
-      "low": 0.306,
-      "high": 0.863
+      "total": 6,
+      "low": 0.436,
+      "high": 0.97
     },
-    "elsewhere": 6
+    "elsewhere": 6,
+    "incompleteFixes": {
+      "flagged": 2,
+      "total": 3
+    }
   },
   "pairs": [
     {
@@ -41,7 +45,8 @@
         "flagged": false,
         "elsewhere": 0,
         "warnings": []
-      }
+      },
+      "patchedStillAffectedBy": []
     },
     {
       "package": "dset",
@@ -59,7 +64,11 @@
         "flagged": true,
         "elsewhere": 0,
         "warnings": []
-      }
+      },
+      "patchedStillAffectedBy": [
+        "GHSA-23wx-cgxq-vpwx",
+        "GHSA-f6v4-cf5j-vf3w"
+      ]
     },
     {
       "package": "set-in",
@@ -77,7 +86,10 @@
         "flagged": true,
         "elsewhere": 0,
         "warnings": []
-      }
+      },
+      "patchedStillAffectedBy": [
+        "GHSA-2c4m-g7rx-63q7"
+      ]
     },
     {
       "package": "ts-deepmerge",
@@ -95,7 +107,8 @@
         "flagged": false,
         "elsewhere": 0,
         "warnings": []
-      }
+      },
+      "patchedStillAffectedBy": []
     },
     {
       "package": "jsondiffpatch",
@@ -113,7 +126,8 @@
         "flagged": false,
         "elsewhere": 0,
         "warnings": []
-      }
+      },
+      "patchedStillAffectedBy": []
     },
     {
       "package": "property-expr",
@@ -131,7 +145,8 @@
         "flagged": false,
         "elsewhere": 0,
         "warnings": []
-      }
+      },
+      "patchedStillAffectedBy": []
     },
     {
       "package": "min-dash",
@@ -149,7 +164,8 @@
         "flagged": false,
         "elsewhere": 0,
         "warnings": []
-      }
+      },
+      "patchedStillAffectedBy": []
     },
     {
       "package": "express-fileupload",
@@ -167,7 +183,8 @@
         "flagged": false,
         "elsewhere": 0,
         "warnings": []
-      }
+      },
+      "patchedStillAffectedBy": []
     },
     {
       "package": "json8-merge-patch",
@@ -185,7 +202,8 @@
         "flagged": true,
         "elsewhere": 0,
         "warnings": []
-      }
+      },
+      "patchedStillAffectedBy": []
     },
     {
       "package": "immer",
@@ -207,7 +225,8 @@
         "warnings": [
           "minified-entry"
         ]
-      }
+      },
+      "patchedStillAffectedBy": []
     },
     {
       "package": "devalue",
@@ -225,7 +244,10 @@
         "flagged": false,
         "elsewhere": 0,
         "warnings": []
-      }
+      },
+      "patchedStillAffectedBy": [
+        "GHSA-4q55-j62x-fr9h"
+      ]
     },
     {
       "package": "multi-ini",
@@ -243,7 +265,8 @@
         "flagged": false,
         "elsewhere": 2,
         "warnings": []
-      }
+      },
+      "patchedStillAffectedBy": []
     },
     {
       "package": "dotty",
@@ -261,7 +284,8 @@
         "flagged": false,
         "elsewhere": 1,
         "warnings": []
-      }
+      },
+      "patchedStillAffectedBy": []
     },
     {
       "package": "i18next-fs-backend",
@@ -279,7 +303,8 @@
         "flagged": false,
         "elsewhere": 0,
         "warnings": []
-      }
+      },
+      "patchedStillAffectedBy": []
     },
     {
       "package": "sveltekit-superforms",
@@ -297,7 +322,8 @@
         "flagged": false,
         "elsewhere": 0,
         "warnings": []
-      }
+      },
+      "patchedStillAffectedBy": []
     },
     {
       "package": "@strikeentco/set",
@@ -315,7 +341,8 @@
         "flagged": false,
         "elsewhere": 0,
         "warnings": []
-      }
+      },
+      "patchedStillAffectedBy": []
     }
   ],
   "excluded": [

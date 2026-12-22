@@ -36,20 +36,28 @@ function isInside(
 
 export function summarize(pairs: PairScore[]): Summary {
   const found = pairs.filter(({ vulnerable }) => vulnerable.flagged).length;
-  const falseAlarms = pairs.filter(({ patched }) => patched.flagged).length;
+  const incomplete = pairs.filter(
+    ({ patchedStillAffectedBy }) => patchedStillAffectedBy.length > 0,
+  );
+  const fixed = pairs.filter((pair) => !incomplete.includes(pair));
+  const falseAlarms = fixed.filter(({ patched }) => patched.flagged).length;
   // A failed scan reports nothing, but that does not mean it accepted the fix.
-  const quiet = pairs.filter(
+  const quiet = fixed.filter(
     ({ patched }) => patched.status === 'done' && !patched.flagged,
   ).length;
   return {
     recall: rate(found, pairs.length),
-    patchedQuiet: rate(quiet, pairs.length),
+    patchedQuiet: rate(quiet, fixed.length),
     precision: rate(found, found + falseAlarms),
     elsewhere: pairs.reduce(
       (sum, { vulnerable, patched }) =>
         sum + vulnerable.elsewhere + patched.elsewhere,
       0,
     ),
+    incompleteFixes: {
+      flagged: incomplete.filter(({ patched }) => patched.flagged).length,
+      total: incomplete.length,
+    },
   };
 }
 

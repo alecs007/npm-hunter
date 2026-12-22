@@ -50,6 +50,7 @@ export async function runBenchmark(
       advisory: pair.advisory,
       vulnerable: scoreVersion(before, fixed.vulnerable),
       patched: scoreVersion(after, fixed.patched),
+      patchedStillAffectedBy: pair.patchedStillAffectedBy ?? [],
     };
     scores.push(score);
     onLine(formatScore(score));
@@ -71,7 +72,12 @@ export function formatScore(score: PairScore): string {
   const partial = [vulnerable, patched].some(
     ({ warnings }) => warnings.length > 0,
   );
-  return cells.join('') + (partial ? ', partly analysed' : '');
+  const incomplete = score.patchedStillAffectedBy.length > 0;
+  return (
+    cells.join('') +
+    (partial ? ', partly analysed' : '') +
+    (incomplete ? ', fix incomplete' : '')
+  );
 }
 
 export function formatSummary(summary: Summary): string {
@@ -80,6 +86,7 @@ export function formatSummary(summary: Summary): string {
     `Patched quiet  ${formatRate(summary.patchedQuiet)}`,
     `Precision      ${formatRate(summary.precision)}`,
     `Elsewhere      ${summary.elsewhere.toString()} findings outside the fixed code, not checked`,
+    `Fix incomplete ${summary.incompleteFixes.flagged.toString()} of ${summary.incompleteFixes.total.toString()} still flagged. A later advisory lists these patched versions as vulnerable, so they are left out of patched quiet and precision.`,
     'These rates describe these pairs, not npm packages in general.',
   ].join('\n');
 }

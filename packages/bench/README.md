@@ -20,6 +20,8 @@ It takes about 30 seconds per pair and saves the scores in [results](results). I
 
 `pnpm bench stock` scores only GitHub's queries, for comparison.
 
+CI runs the benchmark with npm-hunter's queries on every change, and fails when the results differ from the committed ones. A change that alters detection therefore includes its new results.
+
 ## Results on the development pairs
 
 16 of the 18 pairs are scored. Two are left out because their fixes change more than 500 lines. In three pairs, a later advisory lists the patched version as still vulnerable. Both query sets still flag two of them, which may be correct, so those three count only in recall.

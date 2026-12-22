@@ -1,6 +1,7 @@
 import {
   CODEQL_RELEASE,
   CODEQL_SIZE,
+  CODEQL_TERMS_URL,
   checkPlatform,
   createCodeqlDetector,
   installCodeql,
@@ -10,8 +11,14 @@ import {
 import { dirname } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 
-/** Installs CodeQL after the user has read and accepted its terms. */
-export async function setup(executable: string): Promise<void> {
+/**
+ * Installs CodeQL after the user has read and accepted its terms. `acceptTerms`
+ * records an acceptance made beforehand, such as by the maintainer of a CI workflow.
+ */
+export async function setup(
+  executable: string,
+  acceptTerms: boolean,
+): Promise<void> {
   const installed = await createCodeqlDetector(executable).then(
     () => true,
     () => false,
@@ -21,27 +28,11 @@ export async function setup(executable: string): Promise<void> {
     return;
   }
   checkPlatform();
-  if (!process.stdin.isTTY) {
-    throw new Error(
-      'Run setup in a terminal, because you need to accept the terms of CodeQL',
+  if (acceptTerms) {
+    console.log(
+      `Installing CodeQL, whose terms you accepted: ${CODEQL_TERMS_URL}`,
     );
-  }
-
-  console.log(printable(await loadCodeqlTerms()));
-  console.log(`npm-hunter uses GitHub's CodeQL, which has the terms above.
-  From:    ${CODEQL_RELEASE.url}
-  To:      ${dirname(executable)}
-  Size:    ${CODEQL_SIZE}
-`);
-  const prompt = createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-  const answer = await prompt.question(
-    'Type "yes" to accept the terms and install CodeQL: ',
-  );
-  prompt.close();
-  if (answer.trim().toLowerCase() !== 'yes') {
+  } else if (!(await askToAccept(executable))) {
     console.log('Nothing was installed.');
     process.exitCode = 1;
     return;
@@ -59,4 +50,28 @@ export async function setup(executable: string): Promise<void> {
     },
   });
   console.log('CodeQL is ready. Try: npm-hunter analyze dset@2.0.0');
+}
+
+/** Shows the terms of CodeQL in the terminal and asks the user to accept them. */
+async function askToAccept(executable: string): Promise<boolean> {
+  if (!process.stdin.isTTY) {
+    throw new Error(
+      'Run setup in a terminal, because you need to accept the terms of CodeQL',
+    );
+  }
+  console.log(printable(await loadCodeqlTerms()));
+  console.log(`npm-hunter uses GitHub's CodeQL, which has the terms above.
+  From:    ${CODEQL_RELEASE.url}
+  To:      ${dirname(executable)}
+  Size:    ${CODEQL_SIZE}
+`);
+  const prompt = createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  });
+  const answer = await prompt.question(
+    'Type "yes" to accept the terms and install CodeQL: ',
+  );
+  prompt.close();
+  return answer.trim().toLowerCase() === 'yes';
 }

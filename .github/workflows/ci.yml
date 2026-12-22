@@ -37,3 +37,39 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Restore CodeQL
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.local/share/npm-hunter/tools/codeql
+          key: codeql-${{ hashFiles('packages/core/src/detect/install-codeql.ts') }}
+      - name: Restore the benchmark packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.local/share/npm-hunter/benchmark/packages
+          key: benchmark-packages-${{ hashFiles('packages/bench/corpus.json') }}
+      # The maintainer has read and accepted the terms of CodeQL. They allow CI to analyse
+      # open source code hosted on GitHub.com, which every pair in the corpus is.
+      - run: pnpm npm-hunter setup --accept-terms
+      - run: pnpm test:queries
+      - run: pnpm bench custom
+      - name: Compare with the committed results
+        run: |
+          if ! git diff --exit-code -- packages/bench/results; then
+            echo "::error::Detection results changed. Run pnpm bench locally and commit packages/bench/results."
+            exit 1
+          fi

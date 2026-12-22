@@ -42,25 +42,25 @@ function analysis(...findings: Pick<Finding, 'sink' | 'copies'>[]): Analysis {
 }
 
 describe('scoreVersion', () => {
-  const labelled = [{ file: 'index.js', line: 5 }];
+  const fixed = [{ file: 'index.js', start: 5, end: 8 }];
 
   it.each([
-    ['at the line', { sink: write('index.js', 5), copies: [] }, true],
-    ['across the line', { sink: write('index.js', 4, 6), copies: [] }, true],
+    ['on the first line', { sink: write('index.js', 5), copies: [] }, true],
+    ['on the last lines', { sink: write('index.js', 7, 8), copies: [] }, true],
     [
       'in a copy',
       { sink: write('a.mjs', 1), copies: [write('index.js', 5)] },
       true,
     ],
-    ['before the line', { sink: write('index.js', 4), copies: [] }, false],
-    ['after the line', { sink: write('index.js', 6), copies: [] }, false],
+    ['before it', { sink: write('index.js', 4), copies: [] }, false],
+    ['after it', { sink: write('index.js', 9), copies: [] }, false],
     ['in another file', { sink: write('a.js', 5), copies: [] }, false],
   ])('checks a finding %s', (_, finding, flagged) => {
-    expect(scoreVersion(analysis(finding), labelled)).toEqual({
+    expect(scoreVersion(analysis(finding), fixed)).toEqual({
       version: '1.0.0',
       status: 'done',
       flagged,
-      unlabelled: flagged ? 0 : 1,
+      elsewhere: flagged ? 0 : 1,
       warnings: ['minified-entry'],
     });
   });
@@ -74,7 +74,7 @@ describe('summarize', () => {
     version: '1.0.0',
     status,
     flagged,
-    unlabelled: 1,
+    elsewhere: 1,
     warnings: [],
   });
   const pair = (
@@ -98,7 +98,7 @@ describe('summarize', () => {
       recall: { count: 2, total: 4 },
       patchedQuiet: { count: 2, total: 4 },
       precision: { count: 2, total: 3 },
-      unlabelled: 8,
+      elsewhere: 8,
     });
   });
 

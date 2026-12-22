@@ -1,16 +1,16 @@
 import type { Analysis, Finding } from '@npm-hunter/core/contract';
-import type { Location } from './corpus.js';
+import type { Region } from './fixed-code.js';
 
 export type VersionScore = {
   version: string;
   status: Analysis['status'];
-  /** There is a finding at a labelled write. */
+  /** There is a finding in the code that the fix is about. */
   flagged: boolean;
   /**
    * Findings anywhere else. Only the number is kept, because results are public
    * and one of these could be a vulnerability that nobody has reported.
    */
-  unlabelled: number;
+  elsewhere: number;
   warnings: Analysis['warnings'][number]['code'][];
 };
 
@@ -28,29 +28,32 @@ export type Summary = {
   recall: Rate | null;
   patchedQuiet: Rate | null;
   precision: Rate | null;
-  unlabelled: number;
+  elsewhere: number;
 };
 
 export function scoreVersion(
   { package: { version }, status, findings, warnings }: Analysis,
-  labelled: Location[],
+  fixed: Region[],
 ): VersionScore {
   const hits = findings.filter((finding) =>
-    labelled.some((location) => covers(finding, location)),
+    fixed.some((region) => isInside(finding, region)),
   );
   return {
     version,
     status,
     flagged: hits.length > 0,
-    unlabelled: findings.length - hits.length,
+    elsewhere: findings.length - hits.length,
     warnings: warnings.map(({ code }) => code),
   };
 }
 
-function covers({ sink, copies }: Finding, { file, line }: Location): boolean {
+function isInside(
+  { sink, copies }: Finding,
+  { file, start, end }: Region,
+): boolean {
   return [sink, ...copies].some(
     (write) =>
-      write.file === file && write.startLine <= line && line <= write.endLine,
+      write.file === file && start <= write.startLine && write.endLine <= end,
   );
 }
 
@@ -65,9 +68,9 @@ export function summarize(pairs: PairScore[]): Summary {
     recall: rate(found, pairs.length),
     patchedQuiet: rate(quiet, pairs.length),
     precision: rate(found, found + falseAlarms),
-    unlabelled: pairs.reduce(
+    elsewhere: pairs.reduce(
       (sum, { vulnerable, patched }) =>
-        sum + vulnerable.unlabelled + patched.unlabelled,
+        sum + vulnerable.elsewhere + patched.elsewhere,
       0,
     ),
   };

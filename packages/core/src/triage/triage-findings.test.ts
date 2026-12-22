@@ -66,10 +66,46 @@ describe('triageFindings', () => {
       provenance: {
         model: 'model:7b',
         modelDigest: 'abc',
-        promptVersion: 'triage/v1',
+        promptVersion: 'triage/v2',
       },
     });
     expect(questions[0]).toContain('obj[key] = value;');
+  });
+
+  it('asks with the chosen prompt for the reasons before the verdict', async () => {
+    const asked: { system: string; schema: object }[] = [];
+    const used: TriageModel = {
+      ...model(() => Promise.resolve(answer)),
+      answer: ({ system, schema }) => {
+        asked.push({ system, schema });
+        return Promise.resolve(answer);
+      },
+    };
+    const options = {
+      model: used,
+      source: directory,
+      packageName: 'example',
+      cacheDirectory: join(directory, 'cache'),
+    };
+    await triageFindings([finding('a')], {
+      ...options,
+      promptVersion: 'triage/v1',
+    });
+    const [result] = await triageFindings([finding('a')], {
+      ...options,
+      promptVersion: 'triage/v2',
+    });
+    expect(asked).toHaveLength(2);
+    expect(asked[1]?.system).not.toEqual(asked[0]?.system);
+    const schema = asked[1]?.schema as { properties: object } | undefined;
+    expect(Object.keys(schema?.properties ?? {})).toEqual([
+      'rationale',
+      'verdict',
+    ]);
+    expect(result).toMatchObject({
+      verdict: 'likely-exploitable',
+      provenance: { promptVersion: 'triage/v2' },
+    });
   });
 
   it('asks again only when the model, prompt or code changed', async () => {

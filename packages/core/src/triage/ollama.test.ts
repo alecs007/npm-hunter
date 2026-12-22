@@ -45,6 +45,7 @@ describe('createOllamaModel', () => {
       model: 'model:7b',
       format: schema,
       stream: false,
+      think: false,
       options: { temperature: 0, seed: 0, num_ctx: 8192 },
     });
   });

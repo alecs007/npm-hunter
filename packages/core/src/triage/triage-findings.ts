@@ -3,27 +3,33 @@ import { readFileSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 import { z } from 'zod';
-import { verdictSchema, type Finding, type Triage } from '../contract/index.js';
+import {
+  verdictSchema,
+  type Finding,
+  type Triage,
+  type Verdict,
+} from '../contract/index.js';
 import { buildInput } from './build-input.js';
 import type { TriageModel } from './model.js';
 
-export const PROMPT_VERSION = 'triage/v1';
-const PROMPT_FILE = join(
-  import.meta.dirname,
-  '..',
-  '..',
-  'prompts',
-  'triage',
-  'v1.md',
-);
+const PROMPTS_DIRECTORY = join(import.meta.dirname, '..', '..', 'prompts');
 const TIMEOUT_MS = 120_000;
 
-/** All that the model may say. Our code adds the finding, so it cannot invent one. */
-const answerSchema = z.strictObject({
-  verdict: verdictSchema,
-  rationale: z.string().trim().min(1).max(1000),
-});
-type Answer = z.infer<typeof answerSchema>;
+type Answer = { verdict: Verdict; rationale: string };
+const verdict = verdictSchema;
+const rationale = z.string().trim().min(1).max(1000);
+/**
+ * All that the model may say, for each version of the prompt. Our code adds the
+ * finding, so the model cannot invent one.
+ */
+const ANSWERS = {
+  'triage/v1': z.strictObject({ verdict, rationale }),
+  /** The reasons come first, so that the model chooses the verdict after them. */
+  'triage/v2': z.strictObject({ rationale, verdict }),
+} satisfies Record<string, z.ZodType<Answer>>;
+export type PromptVersion = keyof typeof ANSWERS;
+export const PROMPT_VERSIONS = Object.keys(ANSWERS) as PromptVersion[];
+export const DEFAULT_PROMPT_VERSION: PromptVersion = 'triage/v2';
 type Failure = Extract<Triage, { status: 'failed' }>['reason'];
 
 type Options = {
@@ -32,6 +38,7 @@ type Options = {
   source: string;
   packageName: string;
   cacheDirectory: string;
+  promptVersion?: PromptVersion;
 };
 
 /**
@@ -40,13 +47,23 @@ type Options = {
  */
 export async function triageFindings(
   findings: Finding[],
-  { model, source, packageName, cacheDirectory }: Options,
+  {
+    model,
+    source,
+    packageName,
+    cacheDirectory,
+    promptVersion = DEFAULT_PROMPT_VERSION,
+  }: Options,
 ): Promise<Triage[]> {
   if (findings.length === 0) return [];
   const about = await model.describe();
   if (!about) return [];
 
-  const system = await readFile(PROMPT_FILE, 'utf8');
+  const system = await readFile(
+    join(PROMPTS_DIRECTORY, `${promptVersion}.md`),
+    'utf8',
+  );
+  const answerSchema = ANSWERS[promptVersion];
   const schema = z.toJSONSchema(answerSchema);
   const files = new Map<string, string | undefined>();
   const read = (file: string) => {
@@ -61,12 +78,13 @@ export async function triageFindings(
     const inputHash = sha256(user);
     const cacheFile = join(
       cacheDirectory,
-      `${sha256(JSON.stringify([about.digest, PROMPT_VERSION, inputHash]))}.json`,
+      `${sha256(JSON.stringify([about.digest, promptVersion, sha256(system), inputHash]))}.json`,
     );
     const cached = await readFile(cacheFile, 'utf8')
       .then((text) => answerSchema.parse(JSON.parse(text)))
       .catch(() => undefined);
-    const answer = cached ?? (await ask(model, { system, user, schema }));
+    const answer =
+      cached ?? (await ask(model, answerSchema, { system, user, schema }));
     if (typeof answer === 'string') {
       triage.push({ status: 'failed', findingId: finding.id, reason: answer });
       continue;
@@ -79,7 +97,7 @@ export async function triageFindings(
       provenance: {
         model: about.name,
         modelDigest: about.digest,
-        promptVersion: PROMPT_VERSION,
+        promptVersion,
         inputHash,
       },
     });
@@ -89,6 +107,7 @@ export async function triageFindings(
 
 async function ask(
   model: TriageModel,
+  answerSchema: z.ZodType<Answer>,
   request: { system: string; user: string; schema: object },
 ): Promise<Answer | Failure> {
   let text: string;

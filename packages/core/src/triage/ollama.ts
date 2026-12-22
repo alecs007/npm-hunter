@@ -40,6 +40,8 @@ export function createOllamaModel(
           ],
           format: schema,
           stream: false,
+          /** Thinking takes minutes on a laptop GPU. The prompt asks for reasons instead. */
+          think: false,
           options: { temperature: 0, seed: 0, num_ctx: CONTEXT_TOKENS },
         }),
         signal,

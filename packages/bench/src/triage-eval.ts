@@ -1,9 +1,9 @@
 import {
   createOllamaModel,
   dataDirectory,
-  PROMPT_VERSION,
   rankFindings,
   triageFindings,
+  type PromptVersion,
 } from '@npm-hunter/core';
 import { analysisSchema, type Finding } from '@npm-hunter/core/contract';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -41,9 +41,16 @@ export type TriageResults = {
   }[];
 };
 
-export function triageResultsPath(model: string): string {
-  const name = model.replace(/[^\w.-]+/g, '-');
-  return join(ROOT, 'results', `triage-development-${name}.json`);
+export function triageResultsPath(
+  model: string,
+  promptVersion: PromptVersion,
+): string {
+  const name = `${model}-${promptVersion.replace('triage/', '')}`;
+  return join(
+    ROOT,
+    'results',
+    `triage-development-${name.replace(/[^\w.-]+/g, '-')}.json`,
+  );
 }
 
 /**
@@ -52,6 +59,7 @@ export function triageResultsPath(model: string): string {
  */
 export async function evaluateTriage(
   modelName: string,
+  promptVersion: PromptVersion,
   onLine: (line: string) => void,
 ): Promise<TriageResults> {
   const model = createOllamaModel(modelName);
@@ -89,6 +97,7 @@ export async function evaluateTriage(
         ),
         packageName: pair.package,
         cacheDirectory: join(dataDirectory(), 'triage-cache'),
+        promptVersion,
       });
       const judged = judge(analysis.findings, triage, regions, inside);
       const inOrder = (list: Finding[]) =>
@@ -108,14 +117,14 @@ export async function evaluateTriage(
   }
   const results: TriageResults = {
     model: about,
-    promptVersion: PROMPT_VERSION,
+    promptVersion,
     queryPack,
     summary: summarizeTriage(versions),
     findings,
   };
   await mkdir(join(ROOT, 'results'), { recursive: true });
   await writeFile(
-    triageResultsPath(modelName),
+    triageResultsPath(modelName, promptVersion),
     `${JSON.stringify(results, null, 2)}\n`,
   );
   return results;
@@ -147,19 +156,55 @@ function formatVersion(name: string, found: JudgedFinding[]): string {
   ].join('');
 }
 
-export function formatTriageSummary({
-  answers,
-  review,
-}: TriageSummary): string {
-  const row = (truth: Truth) =>
-    Object.entries(answers[truth])
-      .filter(([, count]) => count > 0)
-      .map(([outcome, count]) => `${count.toString()} ${outcome}`)
-      .join(', ') || 'none';
+/** One row for each run. All runs score the same findings, so their rows compare. */
+export function formatTriageComparison(runs: TriageResults[]): string {
+  const [first] = runs;
+  if (!first) return '';
+  const { answers, review } = first.summary;
+  const total = (truth: Truth) =>
+    Object.values(answers[truth]).reduce((sum, count) => sum + count, 0);
+  const cell = (truth: Truth, run: TriageResults) => {
+    const counts = run.summary.answers[truth];
+    const failed = counts.failed + counts['not-triaged'];
+    return [
+      counts['likely-exploitable'],
+      counts.uncertain,
+      counts['likely-safe'],
+    ]
+      .join('/')
+      .concat(failed > 0 ? ` +${failed.toString()} failed` : '');
+  };
+  const row = (columns: string[]) =>
+    columns
+      .map((column, index) => column.padEnd(index === 0 ? 34 : 20))
+      .join('')
+      .trimEnd();
   return [
-    `Real bugs           ${row('real')}`,
-    `False alarms        ${row('false-alarm')}`,
-    `Unchecked findings  ${row('unknown')}`,
-    `Review              ${review.foundOrder.toString()} findings read to reach the real one in ${review.versions.toString()} versions in CodeQL's order, ${review.rankedOrder.toString()} in the model's order`,
+    row([
+      '',
+      `Real bugs (${total('real').toString()})`,
+      `False alarms (${total('false-alarm').toString()})`,
+      `Unchecked (${total('unknown').toString()})`,
+      `Findings read in ${review.versions.toString()} versions`,
+    ]),
+    row([
+      'Model, prompt',
+      'exp/unc/safe',
+      'exp/unc/safe',
+      'exp/unc/safe',
+      'CodeQL, model',
+    ]),
+    ...runs.map((run) =>
+      row([
+        `${run.model.name}, ${run.promptVersion}`,
+        cell('real', run),
+        cell('false-alarm', run),
+        cell('unknown', run),
+        `${run.summary.review.foundOrder.toString()}, ${run.summary.review.rankedOrder.toString()}`,
+      ]),
+    ),
+    '',
+    'exp/unc/safe counts the answers likely exploitable, uncertain and likely safe.',
+    "Findings read counts those read to reach the real one, in CodeQL's order and in the model's.",
   ].join('\n');
 }

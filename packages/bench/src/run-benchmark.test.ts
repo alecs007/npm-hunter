@@ -1,7 +1,7 @@
 import type { Analysis } from '@npm-hunter/core/contract';
 import { expect, it } from 'vitest';
 import { corpusSchema } from './corpus.js';
-import { formatScore, formatSummary, runBenchmark } from './run-benchmark.js';
+import { formatSummary, runBenchmark } from './run-benchmark.js';
 
 const engine = { codeql: '2.0.0', queryPack: '1.0.0' };
 const common = {
@@ -11,24 +11,20 @@ const common = {
   split: 'development',
 };
 const corpus = corpusSchema.parse([
-  {
-    ...common,
-    advisory: 'GHSA-aaaa-bbbb-0001',
-    package: 'found',
-    label: {
-      verdict: 'accepted',
-      vulnerable: ['index.js:5'],
-      patched: ['index.js:7'],
-    },
-  },
-  {
-    ...common,
-    advisory: 'GHSA-aaaa-bbbb-0002',
-    package: 'rejected',
-    label: { verdict: 'rejected', reason: 'unclear', note: 'Too long' },
-  },
-  { ...common, advisory: 'GHSA-aaaa-bbbb-0003', package: 'open', label: null },
+  { ...common, advisory: 'GHSA-aaaa-bbbb-0001', package: 'found' },
+  { ...common, advisory: 'GHSA-aaaa-bbbb-0002', package: 'reads-only' },
 ]);
+
+/** The bug is on line 2 of the vulnerable version and line 3 of the patched one. */
+const fetchPair = ({ package: name }: { package: string }) => {
+  const write = name === 'found' ? 'o[k] = 1' : 'return o[k]';
+  const code = (guard: string) =>
+    new Map([['index.js', `function set(o, k) {\n${guard}  ${write};\n}\n`]]);
+  return Promise.resolve({
+    vulnerable: code(''),
+    patched: code('  check(k);\n'),
+  });
+};
 
 /** Reports one finding, at the line that `lines` gives for the version. */
 function analyzer(lines: Record<string, number>, failing?: string) {
@@ -78,27 +74,49 @@ function analyzer(lines: Record<string, number>, failing?: string) {
   return { analyze, scanned };
 }
 
-it('scans only accepted pairs and compares each version with its own label', async () => {
-  const { analyze, scanned } = analyzer({ '1.0.0': 5, '1.0.1': 5 });
+it('scans only pairs with a dynamic write in the fixed code', async () => {
+  const { analyze, scanned } = analyzer({ '1.0.0': 2, '1.0.1': 9 });
   const lines: string[] = [];
   const results = await runBenchmark(corpus, {
+    fetchPair,
     analyze,
-    onPair: (score) => lines.push(formatScore(score)),
+    onLine: (line) => lines.push(line),
   });
   expect(scanned).toEqual(['found@1.0.0', 'found@1.0.1']);
-  expect(results.engine).toEqual(engine);
+  expect(results).toMatchObject({
+    engine,
+    excluded: [{ package: 'reads-only' }],
+  });
   expect(lines).toEqual([
-    'found                       found   quiet        1 unlabelled',
+    'found                       found   quiet          1 elsewhere',
+    'reads-only                  excluded: the fixed code writes no dynamic key',
   ]);
   expect(formatSummary(results.summary)).toContain(
     'Recall         100% (1 of 1, 95% interval 21% to 100%)',
   );
 });
 
-it('does not reveal where unlabelled findings are', async () => {
+it('compares each version with its own regions', async () => {
+  // Line 4 is inside the function only after the fix added a line.
+  const { analyze } = analyzer({ '1.0.0': 4, '1.0.1': 4 });
+  const { pairs } = await runBenchmark(corpus, {
+    fetchPair,
+    analyze,
+    onLine: () => {},
+  });
+  expect(pairs).toMatchObject([
+    { vulnerable: { flagged: false }, patched: { flagged: true } },
+  ]);
+});
+
+it('does not reveal where other findings are', async () => {
   const { analyze } = analyzer({ '1.0.0': 99, '1.0.1': 99 });
-  const results = await runBenchmark(corpus, { analyze, onPair: () => {} });
-  expect(results.summary.unlabelled).toBe(2);
+  const results = await runBenchmark(corpus, {
+    fetchPair,
+    analyze,
+    onLine: () => {},
+  });
+  expect(results.summary.elsewhere).toBe(2);
   expect(formatSummary(results.summary)).toContain(
     'Precision      not defined, because nothing was flagged\n',
   );
@@ -106,18 +124,19 @@ it('does not reveal where unlabelled findings are', async () => {
 });
 
 it('shows a failed scan as failed', async () => {
-  const { analyze } = analyzer({ '1.0.0': 5 }, '1.0.1');
+  const { analyze } = analyzer({ '1.0.0': 2 }, '1.0.1');
   const lines: string[] = [];
   await runBenchmark(corpus, {
+    fetchPair,
     analyze,
-    onPair: (score) => lines.push(formatScore(score)),
+    onLine: (line) => lines.push(line),
   });
   expect(lines[0]).toMatch(/found +failed/);
 });
 
-it('refuses to run without accepted pairs', async () => {
+it('refuses to score nothing', async () => {
   const { analyze } = analyzer({});
   await expect(
-    runBenchmark(corpus.slice(1), { analyze, onPair: () => {} }),
-  ).rejects.toThrow('no accepted pairs');
+    runBenchmark(corpus.slice(1), { fetchPair, analyze, onLine: () => {} }),
+  ).rejects.toThrow('no pairs to score');
 });

@@ -1,5 +1,11 @@
 import type { Analysis } from '@npm-hunter/core/contract';
 import type { Pair } from './corpus.js';
+import type { Code } from './fetch-pair.js';
+import {
+  findFixedCode,
+  fixedLineCount,
+  MAX_FIXED_LINES,
+} from './fixed-code.js';
 import {
   scoreVersion,
   summarize,
@@ -12,47 +18,63 @@ export type Results = {
   engine: Analysis['engine'];
   summary: Summary;
   pairs: PairScore[];
+  /** Pairs that cannot be scored automatically, with the reason. */
+  excluded: { package: string; reason: string }[];
 };
 
 type Options = {
+  fetchPair: (pair: Pair) => Promise<{ vulnerable: Code; patched: Code }>;
   analyze: (name: string, version: string) => Promise<Analysis>;
-  onPair: (score: PairScore) => void;
+  onLine: (line: string) => void;
 };
 
-/** Scans both versions of every accepted pair, one at a time because CodeQL needs much memory. */
+/** Scans both versions of every pair, one at a time because CodeQL needs much memory. */
 export async function runBenchmark(
   pairs: Pair[],
-  { analyze, onPair }: Options,
+  { fetchPair, analyze, onLine }: Options,
 ): Promise<Results> {
   const scores: PairScore[] = [];
+  const excluded: Results['excluded'] = [];
   let engine: Analysis['engine'] | undefined;
   for (const pair of pairs) {
-    if (pair.label?.verdict !== 'accepted') continue;
-    const vulnerable = await analyze(pair.package, pair.vulnerable);
-    const patched = await analyze(pair.package, pair.patched);
-    engine = patched.engine;
+    // Decided before the scan, so that the detector has no influence on it.
+    const { vulnerable, patched } = await fetchPair(pair);
+    const fixed = findFixedCode(vulnerable, patched);
+    const reason = !fixed.writesDynamicKey
+      ? 'the fixed code writes no dynamic key'
+      : fixedLineCount(fixed) > MAX_FIXED_LINES
+        ? `more than ${MAX_FIXED_LINES.toString()} lines of code changed`
+        : undefined;
+    if (reason) {
+      excluded.push({ package: pair.package, reason });
+      onLine(`${pair.package.padEnd(28)}excluded: ${reason}`);
+      continue;
+    }
+    const before = await analyze(pair.package, pair.vulnerable);
+    const after = await analyze(pair.package, pair.patched);
+    engine = after.engine;
     const score = {
       package: pair.package,
       advisory: pair.advisory,
-      vulnerable: scoreVersion(vulnerable, pair.label.vulnerable),
-      patched: scoreVersion(patched, pair.label.patched),
+      vulnerable: scoreVersion(before, fixed.vulnerable),
+      patched: scoreVersion(after, fixed.patched),
     };
     scores.push(score);
-    onPair(score);
+    onLine(formatScore(score));
   }
-  if (!engine) throw new Error('There are no accepted pairs to run');
-  return { engine, summary: summarize(scores), pairs: scores };
+  if (!engine) throw new Error('There are no pairs to score');
+  return { engine, summary: summarize(scores), pairs: scores, excluded };
 }
 
 export function formatScore(score: PairScore): string {
   const { vulnerable, patched } = score;
   const found = vulnerable.flagged ? 'found' : 'missed';
-  const quiet = patched.flagged ? 'false alarm' : 'quiet';
+  const quiet = patched.flagged ? 'still flagged' : 'quiet';
   const cells = [
     score.package.padEnd(28),
     (vulnerable.status === 'done' ? found : 'failed').padEnd(8),
-    (patched.status === 'done' ? quiet : 'failed').padEnd(13),
-    `${(vulnerable.unlabelled + patched.unlabelled).toString()} unlabelled`,
+    (patched.status === 'done' ? quiet : 'failed').padEnd(15),
+    `${(vulnerable.elsewhere + patched.elsewhere).toString()} elsewhere`,
   ];
   const partial = [vulnerable, patched].some(
     ({ warnings }) => warnings.length > 0,
@@ -65,7 +87,7 @@ export function formatSummary(summary: Summary): string {
     `Recall         ${formatRate(summary.recall)}`,
     `Patched quiet  ${formatRate(summary.patchedQuiet)}`,
     `Precision      ${formatRate(summary.precision)}`,
-    `Unlabelled     ${summary.unlabelled.toString()} findings elsewhere, not checked`,
+    `Elsewhere      ${summary.elsewhere.toString()} findings outside the fixed code, not checked`,
     'These rates describe these pairs, not npm packages in general.',
   ].join('\n');
 }

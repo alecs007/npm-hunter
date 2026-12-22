@@ -5,8 +5,7 @@
     "vulnerable": "3.0.2",
     "patched": "3.0.3",
     "fix": "https://github.com/jonschlinkert/merge-deep/commit/11e5dd56de8a6aed0b1ed022089dbce6968d82a5",
-    "split": "development",
-    "label": null
+    "split": "development"
   },
   {
     "advisory": "GHSA-q4xc-7cw8-cgfj",
@@ -14,8 +13,7 @@
     "vulnerable": "2.0.0",
     "patched": "2.0.1",
     "fix": "https://github.com/lukeed/dset/commit/2b9ec49e231107b1a83b04a1bc1a66a8d14cea1c",
-    "split": "development",
-    "label": null
+    "split": "development"
   },
   {
     "advisory": "GHSA-6956-83fg-5wc5",
@@ -23,8 +21,7 @@
     "vulnerable": "2.0.1",
     "patched": "2.0.3",
     "fix": "https://github.com/ahdinosaur/set-in/commit/6bad255961d379e4b1f5fbc52ef9dc8420816f24",
-    "split": "development",
-    "label": null
+    "split": "development"
   },
   {
     "advisory": "GHSA-7qqq-gh2f-wq76",
@@ -32,8 +29,7 @@
     "vulnerable": "2.0.1",
     "patched": "2.0.2",
     "fix": "https://github.com/voodoocreation/ts-deepmerge/commit/9be5148773343c57be9de39728d6ead18eddf10b",
-    "split": "development",
-    "label": null
+    "split": "development"
   },
   {
     "advisory": "GHSA-j4fx-xxwh-2485",
@@ -41,8 +37,7 @@
     "vulnerable": "0.7.5",
     "patched": "0.7.6",
     "fix": "https://github.com/benjamine/jsondiffpatch/commit/381c0125efab49f6f0dbc08317d01d55717672af",
-    "split": "development",
-    "label": null
+    "split": "development"
   },
   {
     "advisory": "GHSA-6fw4-hr69-g3rv",
@@ -50,8 +45,7 @@
     "vulnerable": "2.0.2",
     "patched": "2.0.3",
     "fix": "https://github.com/jquense/expr/commit/df846910915d59f711ce63c1f817815bceab5ff7",
-    "split": "development",
-    "label": null
+    "split": "development"
   },
   {
     "advisory": "GHSA-2m53-83f3-562j",
@@ -59,8 +53,7 @@
     "vulnerable": "3.8.0",
     "patched": "3.8.1",
     "fix": "https://github.com/bpmn-io/min-dash/commit/2c6689e2aa29f4b66a4874a2f3003431e9db48d1",
-    "split": "development",
-    "label": null
+    "split": "development"
   },
   {
     "advisory": "GHSA-9wcg-jrwf-8gg7",
@@ -68,8 +61,7 @@
     "vulnerable": "1.1.8",
     "patched": "1.1.9",
     "fix": "https://github.com/richardgirges/express-fileupload/commit/db495357d7557ceb5c034de91a7a574bd12f9b9f",
-    "split": "development",
-    "label": null
+    "split": "development"
   },
   {
     "advisory": "GHSA-8gh8-hqwg-xf34",
@@ -77,8 +69,7 @@
     "vulnerable": "3.1.0",
     "patched": "3.1.1",
     "fix": "https://github.com/Starcounter-Jack/JSON-Patch/commit/7ad6af41eabb2d799f698740a91284d762c955c9",
-    "split": "development",
-    "label": null
+    "split": "development"
   },
   {
     "advisory": "GHSA-8v9x-9xqg-r8mr",
@@ -86,8 +77,7 @@
     "vulnerable": "1.0.2",
     "patched": "1.0.3",
     "fix": "https://github.com/sonnyp/JSON8/commit/2e890261b66cbc54ae01d0c79c71b0fd18379e7e",
-    "split": "development",
-    "label": null
+    "split": "development"
   },
   {
     "advisory": "GHSA-6c59-mwgh-r2x6",
@@ -95,8 +85,7 @@
     "vulnerable": "1.1.1",
     "patched": "1.2.0",
     "fix": "https://github.com/dchester/jsonpath/commit/9631412641b7095f86840a7a45b5b3afc68b0fcb",
-    "split": "development",
-    "label": null
+    "split": "development"
   },
   {
     "advisory": "GHSA-33f9-j839-rf8h",
@@ -104,8 +93,7 @@
     "vulnerable": "9.0.5",
     "patched": "9.0.6",
     "fix": "https://github.com/immerjs/immer/commit/fa671e55ee9bd42ae08cc239102b665a23958237",
-    "split": "development",
-    "label": null
+    "split": "development"
   },
   {
     "advisory": "GHSA-mwv9-gp5h-frr4",
@@ -113,8 +101,7 @@
     "vulnerable": "5.6.3",
     "patched": "5.6.4",
     "fix": "https://github.com/sveltejs/devalue/commit/87c1f3ce3759765a061cfe34843ecc4b0711ba8d",
-    "split": "development",
-    "label": null
+    "split": "development"
   },
   {
     "advisory": "GHSA-67mq-h2r9-rh2m",
@@ -122,8 +109,7 @@
     "vulnerable": "2.1.1",
     "patched": "2.1.2",
     "fix": "https://github.com/evangelion1204/multi-ini/commit/6b2212b2ce152c19538a2431415f72942c5a1bde",
-    "split": "development",
-    "label": null
+    "split": "development"
   },
   {
     "advisory": "GHSA-6g47-63mv-qpgh",
@@ -131,8 +117,7 @@
     "vulnerable": "0.1.1",
     "patched": "0.1.2",
     "fix": "https://github.com/deoxxa/dotty/commit/88f61860dcc274a07a263c32cbe9d44c24ef02d7",
-    "split": "development",
-    "label": null
+    "split": "development"
   },
   {
     "advisory": "GHSA-2933-q333-qg83",
@@ -140,8 +125,7 @@
     "vulnerable": "2.6.5",
     "patched": "2.6.6",
     "fix": "https://github.com/i18next/i18next-fs-backend/commit/3ab0448087da6935a40117f904b7457281f963f4",
-    "split": "development",
-    "label": null
+    "split": "development"
   },
   {
     "advisory": "GHSA-hwmc-4c8j-xxj7",
@@ -149,8 +133,7 @@
     "vulnerable": "2.27.3",
     "patched": "2.27.4",
     "fix": "https://github.com/ciscoheat/sveltekit-superforms/commit/4a1310dd1a94176bb22036662c530dad48059ca4",
-    "split": "development",
-    "label": null
+    "split": "development"
   },
   {
     "advisory": "GHSA-39qv-prmh-x37f",
@@ -158,8 +141,7 @@
     "vulnerable": "1.0.1",
     "patched": "1.0.2",
     "fix": "https://github.com/strikeentco/set/commit/b2f942c",
-    "split": "development",
-    "label": null
+    "split": "development"
   },
   {
     "advisory": "GHSA-9mx2-prfp-8hqp",
@@ -167,8 +149,7 @@
     "vulnerable": "1.10.1",
     "patched": "1.10.2",
     "fix": "https://github.com/longshotlabs/simpl-schema/commit/50128841fa7fc2d137c36a397054279144caea3d",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-3c9c-2p65-qvwv",
@@ -176,8 +157,7 @@
     "vulnerable": "1.1.5",
     "patched": "1.1.7",
     "fix": "https://github.com/aurelia/path/commit/7c4e235433a4a2df9acc313fbe891758084fdec1",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-9534-h433-2rjf",
@@ -185,8 +165,7 @@
     "vulnerable": "1.0.2",
     "patched": "1.0.3",
     "fix": "https://github.com/xcritical-software/utilitify/commit/88d6e27009823338bf319ffb768fe6b08e8ad2d1",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-2mhw-wcx5-v3xj",
@@ -194,8 +173,7 @@
     "vulnerable": "0.9.1",
     "patched": "0.9.2",
     "fix": "https://github.com/thomaspoignant/scim-patch/commit/c86474f7a9b16191d939f59ba94eca6c6e63044b",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-x2w5-725j-gf2g",
@@ -203,8 +181,7 @@
     "vulnerable": "6.2.2",
     "patched": "6.2.3",
     "fix": "https://github.com/mozilla/node-convict/commit/3b86be087d8f14681a9c889d45da7fe3ad9cd880",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-grjp-4jmr-mjcw",
@@ -212,8 +189,7 @@
     "vulnerable": "1.1.2",
     "patched": "1.1.3",
     "fix": "https://github.com/AhmedAdelFahim/express-xss-sanitizer/commit/3bf8aaaf4dbb1c209dcb8d87a82711a54c1ab39a",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-vq33-26pr-r4h6",
@@ -221,8 +197,7 @@
     "vulnerable": "1.0.5",
     "patched": "1.1.1",
     "fix": "https://github.com/sahellebusch/flattenizer/commit/3c6a6353df7c8879e931973b81a49a47f6c2b399",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-4gxf-g5gf-22h4",
@@ -230,8 +205,7 @@
     "vulnerable": "2.0.3",
     "patched": "2.0.4",
     "fix": "https://github.com/mickhansen/dottie.js/commit/7d3aee1c9c3c842720506e131de7e181e5c8db68",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-qpm2-6cq5-7pq5",
@@ -239,8 +213,7 @@
     "vulnerable": "20.0.1",
     "patched": "20.0.2",
     "fix": "https://github.com/capricorn86/happy-dom/commit/f4bd4ebe3fe5abd2be2bcea1c07043c8b0b70eea",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-89mq-4x47-5v83",
@@ -248,8 +221,7 @@
     "vulnerable": "1.7.8",
     "patched": "1.7.9",
     "fix": "https://github.com/angular/angular.js/commit/add78e62004e80bb1e16ab2dfe224afa8e513bc3",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-p2fh-2h23-6grg",
@@ -257,8 +229,7 @@
     "vulnerable": "0.7.2",
     "patched": "0.7.3",
     "fix": "https://github.com/antfu/utils/commit/7f8b16c6181c988bdb96613fbb2533b345f68682",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-vc8f-x9pp-wf5p",
@@ -266,8 +237,7 @@
     "vulnerable": "3.0.24",
     "patched": "3.0.25",
     "fix": "https://github.com/locutusjs/locutus/commit/345a6211e1e6f939f96a7090bfeff642c9fcf9e4",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-6gp3-h3jj-prx4",
@@ -275,8 +245,7 @@
     "vulnerable": "0.2.3",
     "patched": "0.3.1",
     "fix": "https://github.com/typestack/class-transformer/commit/8f04eb9db02de708f1a20f6f2d2bb309b2fed01e",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-33rv-m2gp-mm2r",
@@ -284,8 +253,7 @@
     "vulnerable": "2.0.1",
     "patched": "2.0.2",
     "fix": "https://github.com/jessie-codes/safe-flat/commit/4b9b7db976bba8c968354f4315f5f9c219b7cbf3",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-866w-xmhq-wj7x",
@@ -293,8 +261,7 @@
     "vulnerable": "2.69.0",
     "patched": "2.69.1",
     "fix": "https://github.com/sveltejs/kit/commit/df32f6fe86cdd0b68b650e3e4631e5896453dcd3",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-84g3-cv89-m9gm",
@@ -302,8 +269,7 @@
     "vulnerable": "1.0.1",
     "patched": "1.0.2",
     "fix": "https://github.com/pjshumphreys/patchmerge/commit/5b383c537eae7a00ebd26d3f7211dac99ddecb12",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-gff7-g5r8-mg8m",
@@ -311,8 +277,7 @@
     "vulnerable": "1.3.0",
     "patched": "1.3.1",
     "fix": "https://github.com/wollardj/simple-plist/commit/670e22fd6e46549a1d32d1065981e0f58eab98d6",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-49j4-86m8-q2jw",
@@ -320,8 +285,7 @@
     "vulnerable": "3.9.3",
     "patched": "3.9.4",
     "fix": "https://github.com/sidorares/node-mysql2/commit/4a964a3910a4b8de008696c554ab1b492e9b4691",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-6jcc-5g8w-32mx",
@@ -329,8 +293,7 @@
     "vulnerable": "26.3.3",
     "patched": "26.3.4",
     "fix": "https://github.com/i18next/i18next/commit/642137b7786d83661ec3ee53027798dc4b81d30a",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-3q56-9cc2-46j4",
@@ -338,8 +301,7 @@
     "vulnerable": "1.1.3",
     "patched": "1.1.4",
     "fix": "https://github.com/robinweser/fast-loops/commit/6743acf64af832b7a0bbecf95cb4c7d95a3b766e",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-p495-jxh2-wrfg",
@@ -347,8 +309,7 @@
     "vulnerable": "4.0.2",
     "patched": "5.0.0",
     "fix": "https://github.com/chbrown/rfc6902/commit/c006ce9faa43d31edb34924f1df7b79c137096cf",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-v659-54cx-g4qr",
@@ -356,8 +317,7 @@
     "vulnerable": "1.0.1",
     "patched": "1.0.2",
     "fix": "https://github.com/ASaiAnudeep/deep-override/commit/2aced17651fb684959a6e04b1465a8329b3d5268",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-85c8-ppgw-ccpr",
@@ -365,8 +325,7 @@
     "vulnerable": "2.1.1",
     "patched": "2.1.2",
     "fix": "https://github.com/tinylibs/tinypool/commit/f41411a3e23324c674f35a19a3240f7a7c40ffbf",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-mj3g-7xcc-x4vh",
@@ -374,8 +333,7 @@
     "vulnerable": "2.0.4",
     "patched": "2.0.5",
     "fix": "https://github.com/phun-ky/defaults-deep/commit/807dba930f8718f9126cad59d949b8fd3539b059",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-c96f-x56v-gq3h",
@@ -383,8 +341,7 @@
     "vulnerable": "9.6.0",
     "patched": "9.7.0",
     "fix": "https://github.com/delvedor/find-my-way/commit/cfe3fd6168b5ac1594c0820fb83fce251a533fc1",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-866w-wm4h-95c6",
@@ -392,8 +349,7 @@
     "vulnerable": "3.8.15",
     "patched": "3.8.16",
     "fix": "https://github.com/thlorenz/browserify-shim/commit/97855e622b6dcd117c77e6583701962ff45e7338",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   },
   {
     "advisory": "GHSA-2733-6c58-pf27",
@@ -401,7 +357,6 @@
     "vulnerable": "1.0.7",
     "patched": "1.0.8",
     "fix": "https://github.com/sharpred/deepHas/commit/8097fafd3776c613d8066546653e0d2c7b5fc465",
-    "split": "held-out",
-    "label": null
+    "split": "held-out"
   }
 ]

@@ -1,6 +1,6 @@
 # 0002: How detection is measured
 
-Status: accepted, 2026-12-21
+Status: accepted, 2026-12-21. Changed on 2026-12-22: the bug is located automatically instead of by a person.
 
 ## Question
 
@@ -22,28 +22,40 @@ A fix is small if it changes at most 3 source files and 80 lines. It is readable
 
 Candidates are ordered by the SHA-256 of their advisory ID, so nobody chooses them. No detection result was used.
 
-- **Development:** 12 accepted pairs out of 18 candidates. `merge-deep`, `dset` and `set-in` come first, because CodeQL had already been run on them.
-- **Held-out:** 18 accepted pairs out of the next 27 candidates.
+- **Development:** the first 18 candidates. `merge-deep`, `dset` and `set-in` come first, because CodeQL had already been run on them. Queries may be tuned on these.
+- **Held-out:** the next 27 candidates, used once for the final result.
 
-## Labelling
+## Finding the bug automatically
 
-A person reads each fix, marks the vulnerable write in both versions, and rejects pairs whose fix is incomplete. The language model never labels. Pairs are labelled in order, and the corpus file is refused if one is skipped.
+Each pair contains the maintainer's own fix. The code that the fix changed shows where the bug was, so no person and no language model labels the pairs.
 
-Held-out pairs are labelled only after the custom queries are finished. Their fixes therefore cannot influence the queries. Detection runs on them once, after all of them are labelled.
+1. Compare the readable code of both versions, ignoring tests, minified files and changes in spacing.
+2. Take each function that contains a changed line.
+3. Add each function that directly uses a function or variable that changed, such as a helper that checks keys or a list of forbidden keys. Only code where that name is visible counts.
+4. Lines added between two functions change neither of them.
+
+The result is a set of regions in each version. A pair is scored only if:
+
+- the vulnerable regions contain a write with a computed key, such as `target[key] = value`. Otherwise the advisory is probably about code that reads polluted properties, which is a different problem.
+- the vulnerable regions have at most 500 lines. More means that the release changed much more than the fix, for example by rebuilding a bundled library.
+
+These rules were adjusted while looking at the development pairs only, and were fixed before any held-out pair was examined. Whether a pair qualifies is decided before detection runs on it.
 
 ## Scoring
 
-- **Recall:** the share of vulnerable versions with a finding at a labelled write.
-- **Patched-quiet rate:** the share of patched versions without a finding at the labelled write. Read it together with recall, because a tool that finds nothing scores 100%.
+- **Recall:** the share of vulnerable versions with a finding inside the regions of the fix.
+- **Patched-quiet rate:** the share of patched versions without a finding inside the regions of the fix. Read it together with recall, because a tool that finds nothing scores 100%.
 - **Precision:** computed from these two only, and reported as precision on these pairs. It says nothing about precision on arbitrary packages.
-- Findings elsewhere in a package are counted separately as unlabelled, because nobody checked them.
+- Findings elsewhere in a package are counted separately, because nobody checked them.
 
 A scan that fails counts as a miss on a vulnerable version, and is not counted as quiet on a patched one.
 
-Rates are published with 95% confidence intervals, using the Wilson score. Published results contain only the number of unlabelled findings, not their location, because one of them could be a vulnerability that nobody has reported.
+Rates are published with 95% confidence intervals, using the Wilson score. Published results contain only the number of findings elsewhere, not their location, because one of them could be a vulnerability that nobody has reported.
 
 ## Limits
 
-- Small, readable fixes are easier to label and probably easier to detect, so results may not carry over to large rewrites or bundled packages.
-- 18 pairs give wide intervals. 14 hits would mean 78% recall, with an interval of about 55% to 91%.
+- Small, readable fixes are probably easier to detect, so results may not carry over to large rewrites or bundled packages.
+- A region can contain more than the vulnerable write. A finding in it may therefore be about other code, which makes recall look slightly better than it is.
+- Some fixes are incomplete. A finding that remains in the patched version then counts against the tool, although it is correct.
+- About 20 pairs per split give wide intervals. 14 hits out of 18 would mean 78% recall, with an interval of about 55% to 91%.
 - The stock queries, and the language model used for triage, may have been developed with some of these advisories in view.

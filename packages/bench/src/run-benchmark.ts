@@ -1,4 +1,10 @@
-import type { Analysis } from '@npm-hunter/core/contract';
+import type {
+  Analysis,
+  BenchmarkResults,
+  PairScore,
+  Rate,
+  Summary,
+} from '@npm-hunter/core/contract';
 import type { Pair } from './corpus.js';
 import type { Code } from './fetch-pair.js';
 import {
@@ -6,21 +12,7 @@ import {
   fixedLineCount,
   MAX_FIXED_LINES,
 } from './fixed-code.js';
-import {
-  scoreVersion,
-  summarize,
-  type PairScore,
-  type Rate,
-  type Summary,
-} from './score.js';
-
-export type Results = {
-  engine: Analysis['engine'];
-  summary: Summary;
-  pairs: PairScore[];
-  /** Pairs that cannot be scored automatically, with the reason. */
-  excluded: { package: string; reason: string }[];
-};
+import { scoreVersion, summarize } from './score.js';
 
 type Options = {
   fetchPair: (pair: Pair) => Promise<{ vulnerable: Code; patched: Code }>;
@@ -32,9 +24,9 @@ type Options = {
 export async function runBenchmark(
   pairs: Pair[],
   { fetchPair, analyze, onLine }: Options,
-): Promise<Results> {
+): Promise<BenchmarkResults> {
   const scores: PairScore[] = [];
-  const excluded: Results['excluded'] = [];
+  const excluded: BenchmarkResults['excluded'] = [];
   let engine: Analysis['engine'] | undefined;
   for (const pair of pairs) {
     // Decided before the scan, so that the detector has no influence on it.

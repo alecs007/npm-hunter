@@ -21,6 +21,7 @@ import {
 import fastify, { type FastifyInstance } from 'fastify';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
+import { registerBenchmarkRoutes, type Benchmark } from './benchmark-routes.js';
 import { CodeqlLock } from './codeql-lock.js';
 import { RequestError } from './request-error.js';
 import { runAndSave } from './sandbox.js';
@@ -30,6 +31,7 @@ type Options = {
   store: AnalysisStore;
   start: (spec: PackageSpec) => Promise<StartedAnalysis>;
   codeqlSetup: CodeqlSetup;
+  benchmark: Benchmark;
   sandboxDirectory: string;
   webDirectory: string;
   port: number;
@@ -48,6 +50,7 @@ export function createServer({
   store,
   start,
   codeqlSetup,
+  benchmark,
   sandboxDirectory,
   webDirectory,
   port,
@@ -100,6 +103,7 @@ export function createServer({
 
   void server.register(fastifyStatic, { root: webDirectory });
   registerSetupRoutes(server, codeqlSetup, lock);
+  registerBenchmarkRoutes(server, benchmark, lock);
 
   server.get('/api/analyses', (): AnalysisSummary[] => {
     const { analyses, unreadable } = store.list();

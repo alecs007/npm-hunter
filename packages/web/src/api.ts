@@ -1,6 +1,7 @@
 import {
   analysisSchema,
   analysisSummarySchema,
+  benchmarkStatusSchema,
   codeqlStatusSchema,
   codeqlTermsSchema,
   sandboxResultSchema,
@@ -8,8 +9,10 @@ import {
   scriptSchema,
   type Analysis,
   type AnalysisSummary,
+  type BenchmarkStatus,
   type CodeqlStatus,
   type DecisionInput,
+  type QuerySet,
   type Report,
   type SandboxResult,
 } from '@npm-hunter/core/contract';
@@ -141,6 +144,18 @@ export function installCodeql(): Promise<CodeqlStatus> {
     codeqlStatusSchema,
     '/codeql/install',
     sendJson('POST', { acceptTerms: true }),
+  );
+}
+
+export function getBenchmark(): Promise<BenchmarkStatus> {
+  return request(benchmarkStatusSchema, '/benchmark');
+}
+
+export function runBenchmark(queries: QuerySet): Promise<BenchmarkStatus> {
+  return request(
+    benchmarkStatusSchema,
+    '/benchmark',
+    sendJson('POST', { queries }),
   );
 }
 

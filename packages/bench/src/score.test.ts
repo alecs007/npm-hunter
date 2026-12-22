@@ -1,12 +1,11 @@
-import type { Analysis, Finding } from '@npm-hunter/core/contract';
+import type {
+  Analysis,
+  Finding,
+  PairScore,
+  VersionScore,
+} from '@npm-hunter/core/contract';
 import { describe, expect, it } from 'vitest';
-import {
-  rate,
-  scoreVersion,
-  summarize,
-  type PairScore,
-  type VersionScore,
-} from './score.js';
+import { rate, scoreVersion, summarize } from './score.js';
 
 function write(file: string, startLine: number, endLine = startLine) {
   const snippet = { startLine, text: '' };

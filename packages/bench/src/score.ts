@@ -1,35 +1,12 @@
-import type { Analysis, Finding } from '@npm-hunter/core/contract';
+import type {
+  Analysis,
+  Finding,
+  PairScore,
+  Rate,
+  Summary,
+  VersionScore,
+} from '@npm-hunter/core/contract';
 import type { Region } from './fixed-code.js';
-
-export type VersionScore = {
-  version: string;
-  status: Analysis['status'];
-  /** There is a finding in the code that the fix is about. */
-  flagged: boolean;
-  /**
-   * Findings anywhere else. Only the number is kept, because results are public
-   * and one of these could be a vulnerability that nobody has reported.
-   */
-  elsewhere: number;
-  warnings: Analysis['warnings'][number]['code'][];
-};
-
-export type PairScore = {
-  package: string;
-  advisory: string;
-  vulnerable: VersionScore;
-  patched: VersionScore;
-};
-
-/** A share with its 95% confidence interval. */
-export type Rate = { count: number; total: number; low: number; high: number };
-
-export type Summary = {
-  recall: Rate | null;
-  patchedQuiet: Rate | null;
-  precision: Rate | null;
-  elsewhere: number;
-};
 
 export function scoreVersion(
   { package: { version }, status, findings, warnings }: Analysis,

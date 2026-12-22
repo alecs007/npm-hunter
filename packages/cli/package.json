@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@fastify/static": "^11.0.0",
+    "@npm-hunter/bench": "workspace:*",
     "@npm-hunter/core": "workspace:*",
     "@npm-hunter/web": "workspace:*",
     "fastify": "^5.12.10",

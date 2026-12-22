@@ -8,6 +8,7 @@ import {
   DEFAULT_TRIAGE_MODEL,
   dataDirectory,
   installCodeql,
+  listOllamaModels,
   loadCodeqlTerms,
   parsePackageSpec,
   printable,
@@ -15,7 +16,12 @@ import {
   triageFindings,
   type PackageSpec,
 } from '@npm-hunter/core';
-import { readResults, runDevelopment } from '@npm-hunter/bench';
+import {
+  evaluateTriage,
+  readResults,
+  readTriageResults,
+  runDevelopment,
+} from '@npm-hunter/bench';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formatAnalysis } from './format-analysis.js';
@@ -96,6 +102,12 @@ async function ui(): Promise<void> {
     ...engine,
     codeqlSetup,
     benchmark: { read: readResults, run: runDevelopment },
+    triageBenchmark: {
+      read: readTriageResults,
+      models: () => listOllamaModels(),
+      run: ({ model, promptVersion }, onLine) =>
+        evaluateTriage(model, promptVersion, onLine),
+    },
     sandboxDirectory: join(data, 'sandbox'),
     webDirectory: dirname(page),
     port: PORT,

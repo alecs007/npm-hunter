@@ -6,6 +6,7 @@ import { z } from 'zod';
 import {
   verdictSchema,
   type Finding,
+  type PromptVersion,
   type Triage,
   type Verdict,
 } from '../contract/index.js';
@@ -26,9 +27,7 @@ const ANSWERS = {
   'triage/v1': z.strictObject({ verdict, rationale }),
   /** The reasons come first, so that the model chooses the verdict after them. */
   'triage/v2': z.strictObject({ rationale, verdict }),
-} satisfies Record<string, z.ZodType<Answer>>;
-export type PromptVersion = keyof typeof ANSWERS;
-export const PROMPT_VERSIONS = Object.keys(ANSWERS) as PromptVersion[];
+} satisfies Record<PromptVersion, z.ZodType<Answer>>;
 export const DEFAULT_PROMPT_VERSION: PromptVersion = 'triage/v2';
 type Failure = Extract<Triage, { status: 'failed' }>['reason'];
 

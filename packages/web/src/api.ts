@@ -7,6 +7,7 @@ import {
   sandboxResultSchema,
   scriptInputSchema,
   scriptSchema,
+  triageBenchmarkStatusSchema,
   type Analysis,
   type AnalysisSummary,
   type BenchmarkStatus,
@@ -15,6 +16,8 @@ import {
   type QuerySet,
   type Report,
   type SandboxResult,
+  type TriageBenchmarkInput,
+  type TriageBenchmarkStatus,
 } from '@npm-hunter/core/contract';
 import { z } from 'zod';
 
@@ -156,6 +159,20 @@ export function runBenchmark(queries: QuerySet): Promise<BenchmarkStatus> {
     benchmarkStatusSchema,
     '/benchmark',
     sendJson('POST', { queries }),
+  );
+}
+
+export function getTriageBenchmark(): Promise<TriageBenchmarkStatus> {
+  return request(triageBenchmarkStatusSchema, '/triage-benchmark');
+}
+
+export function runTriageBenchmark(
+  input: TriageBenchmarkInput,
+): Promise<TriageBenchmarkStatus> {
+  return request(
+    triageBenchmarkStatusSchema,
+    '/triage-benchmark',
+    sendJson('POST', input),
   );
 }
 

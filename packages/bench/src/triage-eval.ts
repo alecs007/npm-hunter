@@ -3,10 +3,16 @@ import {
   dataDirectory,
   rankFindings,
   triageFindings,
-  type PromptVersion,
 } from '@npm-hunter/core';
-import { analysisSchema, type Finding } from '@npm-hunter/core/contract';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import {
+  analysisSchema,
+  triageResultsSchema,
+  type Finding,
+  type PromptVersion,
+  type TriageResults,
+  type Truth,
+} from '@npm-hunter/core/contract';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
   analysisPath,
@@ -16,30 +22,9 @@ import {
 import { fetchPair } from './fetch-pair.js';
 import { findFixedCode } from './fixed-code.js';
 import { exclusionReason } from './run-benchmark.js';
-import {
-  judge,
-  summarizeTriage,
-  type JudgedFinding,
-  type Outcome,
-  type Truth,
-  type TriageSummary,
-} from './triage-score.js';
+import { judge, summarizeTriage, type JudgedFinding } from './triage-score.js';
 
 const ROOT = join(import.meta.dirname, '..');
-
-export type TriageResults = {
-  model: { name: string; digest: string };
-  promptVersion: string;
-  queryPack: string;
-  summary: TriageSummary;
-  /** Findings whose truth is known. The others are only counted, never located. */
-  findings: {
-    package: string;
-    version: string;
-    truth: Exclude<Truth, 'unknown'>;
-    outcome: Outcome;
-  }[];
-};
 
 export function triageResultsPath(
   model: string,
@@ -128,6 +113,26 @@ export async function evaluateTriage(
     `${JSON.stringify(results, null, 2)}\n`,
   );
   return results;
+}
+
+/** Every saved run, ordered by model and prompt. */
+export async function readTriageResults(): Promise<TriageResults[]> {
+  const directory = join(ROOT, 'results');
+  const files = (await readdir(directory)).filter((file) =>
+    /^triage-development-.+\.json$/.test(file),
+  );
+  const runs = await Promise.all(
+    files.map(async (file) =>
+      triageResultsSchema.parse(
+        JSON.parse(await readFile(join(directory, file), 'utf8')),
+      ),
+    ),
+  );
+  return runs.sort(
+    (a, b) =>
+      a.model.name.localeCompare(b.model.name) ||
+      a.promptVersion.localeCompare(b.promptVersion),
+  );
 }
 
 async function readAnalysis(name: string, version: string) {

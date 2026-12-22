@@ -98,6 +98,11 @@ beforeEach(() => {
       read: () => Promise.resolve(null),
       run: () => Promise.reject(new Error('Not used')),
     },
+    triageBenchmark: {
+      read: () => Promise.resolve([]),
+      models: () => Promise.resolve([]),
+      run: () => Promise.reject(new Error('Not used')),
+    },
     sandboxDirectory: join(directory, 'sandbox'),
     webDirectory: directory,
     port: 4770,

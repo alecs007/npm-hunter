@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { formatTriageComparison, type TriageResults } from './triage-eval.js';
+import type { TriageResults } from '@npm-hunter/core/contract';
+import { formatTriageComparison } from './triage-eval.js';
 import { summarizeTriage } from './triage-score.js';
 
 const run = (name: string, outcome: 'likely-safe' | 'failed') => ({
   model: { name, digest: 'abc' },
-  promptVersion: 'triage/v2',
+  promptVersion: 'triage/v2' as const,
   queryPack: 'pack',
   summary: summarizeTriage([
     {

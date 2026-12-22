@@ -7,6 +7,10 @@ export const verdictSchema = z.enum([
 ]);
 export type Verdict = z.infer<typeof verdictSchema>;
 
+/** The versions of the prompt in packages/core/prompts. A version never changes once used. */
+export const promptVersionSchema = z.enum(['triage/v1', 'triage/v2']);
+export type PromptVersion = z.infer<typeof promptVersionSchema>;
+
 const provenanceSchema = z.strictObject({
   model: z.string().min(1),
   modelDigest: z.string().min(1),

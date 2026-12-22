@@ -1,0 +1,100 @@
+{
+  "model": {
+    "name": "qwen2.5-coder:7b",
+    "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+  },
+  "promptVersion": "triage/v1",
+  "queryPack": "2.5.2 with npm-hunter 0.1.0",
+  "summary": {
+    "answers": {
+      "real": {
+        "likely-exploitable": 0,
+        "uncertain": 8,
+        "likely-safe": 1,
+        "failed": 0,
+        "not-triaged": 0
+      },
+      "false-alarm": {
+        "likely-exploitable": 0,
+        "uncertain": 0,
+        "likely-safe": 1,
+        "failed": 0,
+        "not-triaged": 0
+      },
+      "unknown": {
+        "likely-exploitable": 0,
+        "uncertain": 5,
+        "likely-safe": 1,
+        "failed": 0,
+        "not-triaged": 0
+      }
+    },
+    "review": {
+      "versions": 7,
+      "foundOrder": 7,
+      "rankedOrder": 7
+    }
+  },
+  "findings": [
+    {
+      "package": "merge-deep",
+      "version": "3.0.2",
+      "truth": "real",
+      "outcome": "uncertain"
+    },
+    {
+      "package": "dset",
+      "version": "2.0.0",
+      "truth": "real",
+      "outcome": "uncertain"
+    },
+    {
+      "package": "dset",
+      "version": "2.0.1",
+      "truth": "real",
+      "outcome": "uncertain"
+    },
+    {
+      "package": "set-in",
+      "version": "2.0.1",
+      "truth": "real",
+      "outcome": "uncertain"
+    },
+    {
+      "package": "set-in",
+      "version": "2.0.3",
+      "truth": "real",
+      "outcome": "likely-safe"
+    },
+    {
+      "package": "json8-merge-patch",
+      "version": "1.0.3",
+      "truth": "false-alarm",
+      "outcome": "likely-safe"
+    },
+    {
+      "package": "dotty",
+      "version": "0.1.1",
+      "truth": "real",
+      "outcome": "uncertain"
+    },
+    {
+      "package": "dotty",
+      "version": "0.1.1",
+      "truth": "real",
+      "outcome": "uncertain"
+    },
+    {
+      "package": "@strikeentco/set",
+      "version": "1.0.1",
+      "truth": "real",
+      "outcome": "uncertain"
+    },
+    {
+      "package": "@strikeentco/set",
+      "version": "1.0.1",
+      "truth": "real",
+      "outcome": "uncertain"
+    }
+  ]
+}

@@ -3,6 +3,8 @@ import type { TriageModel } from './model.js';
 
 /** Ollama on this computer only, so that no package code leaves it. */
 const OLLAMA_URL = 'http://127.0.0.1:11434';
+/** The model that npm-hunter uses unless another one is chosen. */
+export const DEFAULT_TRIAGE_MODEL = 'qwen2.5-coder:7b';
 /** Room for the prompt and up to 300 lines of code. Ollama's default can cut inputs short. */
 const CONTEXT_TOKENS = 8192;
 

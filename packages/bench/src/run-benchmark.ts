@@ -11,6 +11,7 @@ import {
   findFixedCode,
   fixedLineCount,
   MAX_FIXED_LINES,
+  type FixedCode,
 } from './fixed-code.js';
 import { scoreVersion, summarize } from './score.js';
 
@@ -32,11 +33,7 @@ export async function runBenchmark(
     // Decided before the scan, so that the detector has no influence on it.
     const { vulnerable, patched } = await fetchPair(pair);
     const fixed = findFixedCode(vulnerable, patched);
-    const reason = !fixed.writesDynamicKey
-      ? 'the fixed code writes no dynamic key'
-      : fixedLineCount(fixed) > MAX_FIXED_LINES
-        ? `more than ${MAX_FIXED_LINES.toString()} lines of code changed`
-        : undefined;
+    const reason = exclusionReason(fixed);
     if (reason) {
       excluded.push({ package: pair.package, reason });
       onLine(`${pair.package.padEnd(28)}excluded: ${reason}`);
@@ -57,6 +54,14 @@ export async function runBenchmark(
   }
   if (!engine) throw new Error('There are no pairs to score');
   return { engine, summary: summarize(scores), pairs: scores, excluded };
+}
+
+/** Why a pair cannot be scored automatically, or undefined when it can. */
+export function exclusionReason(fixed: FixedCode): string | undefined {
+  if (!fixed.writesDynamicKey) return 'the fixed code writes no dynamic key';
+  return fixedLineCount(fixed) > MAX_FIXED_LINES
+    ? `more than ${MAX_FIXED_LINES.toString()} lines of code changed`
+    : undefined;
 }
 
 export function formatScore(score: PairScore): string {

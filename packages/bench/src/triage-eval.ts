@@ -1,0 +1,165 @@
+import {
+  createOllamaModel,
+  dataDirectory,
+  PROMPT_VERSION,
+  rankFindings,
+  triageFindings,
+} from '@npm-hunter/core';
+import { analysisSchema, type Finding } from '@npm-hunter/core/contract';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import {
+  analysisPath,
+  developmentPairs,
+  packagesDirectory,
+} from './development.js';
+import { fetchPair } from './fetch-pair.js';
+import { findFixedCode } from './fixed-code.js';
+import { exclusionReason } from './run-benchmark.js';
+import {
+  judge,
+  summarizeTriage,
+  type JudgedFinding,
+  type Outcome,
+  type Truth,
+  type TriageSummary,
+} from './triage-score.js';
+
+const ROOT = join(import.meta.dirname, '..');
+
+export type TriageResults = {
+  model: { name: string; digest: string };
+  promptVersion: string;
+  queryPack: string;
+  summary: TriageSummary;
+  /** Findings whose truth is known. The others are only counted, never located. */
+  findings: {
+    package: string;
+    version: string;
+    truth: Exclude<Truth, 'unknown'>;
+    outcome: Outcome;
+  }[];
+};
+
+export function triageResultsPath(model: string): string {
+  const name = model.replace(/[^\w.-]+/g, '-');
+  return join(ROOT, 'results', `triage-development-${name}.json`);
+}
+
+/**
+ * Triages the findings that `pnpm bench` saved for the development pairs, and scores
+ * the answers against what the corpus tells about each finding.
+ */
+export async function evaluateTriage(
+  modelName: string,
+  onLine: (line: string) => void,
+): Promise<TriageResults> {
+  const model = createOllamaModel(modelName);
+  const about = await model.describe();
+  if (!about) {
+    throw new Error(
+      `Ollama does not serve ${modelName}. Start it with "ollama serve", then run "ollama pull ${modelName}"`,
+    );
+  }
+  const versions: { found: JudgedFinding[]; ranked: JudgedFinding[] }[] = [];
+  const findings: TriageResults['findings'] = [];
+  let queryPack = '';
+  for (const pair of await developmentPairs()) {
+    const code = await fetchPair(pair, packagesDirectory());
+    const fixed = findFixedCode(code.vulnerable, code.patched);
+    if (exclusionReason(fixed)) continue;
+    const incomplete = (pair.patchedStillAffectedBy ?? []).length > 0;
+    const sides = [
+      { version: pair.vulnerable, regions: fixed.vulnerable, inside: 'real' },
+      {
+        version: pair.patched,
+        regions: fixed.patched,
+        inside: incomplete ? 'real' : 'false-alarm',
+      },
+    ] as const;
+    for (const { version, regions, inside } of sides) {
+      const analysis = await readAnalysis(pair.package, version);
+      queryPack = analysis.engine.queryPack;
+      const triage = await triageFindings(analysis.findings, {
+        model,
+        source: join(
+          packagesDirectory(),
+          `${pair.package.replace('/', '+')}@${version}`,
+          'package',
+        ),
+        packageName: pair.package,
+        cacheDirectory: join(dataDirectory(), 'triage-cache'),
+      });
+      const judged = judge(analysis.findings, triage, regions, inside);
+      const inOrder = (list: Finding[]) =>
+        list.flatMap(({ id }) => judged.get(id) ?? []);
+      const found = inOrder(analysis.findings);
+      versions.push({
+        found,
+        ranked: inOrder(rankFindings(analysis.findings, triage)),
+      });
+      for (const { truth, outcome } of found) {
+        if (truth !== 'unknown') {
+          findings.push({ package: pair.package, version, truth, outcome });
+        }
+      }
+      onLine(formatVersion(`${pair.package}@${version}`, found));
+    }
+  }
+  const results: TriageResults = {
+    model: about,
+    promptVersion: PROMPT_VERSION,
+    queryPack,
+    summary: summarizeTriage(versions),
+    findings,
+  };
+  await mkdir(join(ROOT, 'results'), { recursive: true });
+  await writeFile(
+    triageResultsPath(modelName),
+    `${JSON.stringify(results, null, 2)}\n`,
+  );
+  return results;
+}
+
+async function readAnalysis(name: string, version: string) {
+  const text = await readFile(
+    analysisPath('custom', name, version),
+    'utf8',
+  ).catch(() => {
+    throw new Error(
+      `No saved analysis of ${name}@${version}. Run pnpm bench first, which saves them.`,
+    );
+  });
+  return analysisSchema.parse(JSON.parse(text));
+}
+
+function formatVersion(name: string, found: JudgedFinding[]): string {
+  const known = found
+    .filter(({ truth }) => truth !== 'unknown')
+    .map(({ truth, outcome }) => `${truth}: ${outcome}`);
+  const unknown = found.length - known.length;
+  return [
+    name.padEnd(36),
+    [
+      ...known,
+      ...(unknown > 0 ? [`${unknown.toString()} unchecked`] : []),
+    ].join(', ') || 'no findings',
+  ].join('');
+}
+
+export function formatTriageSummary({
+  answers,
+  review,
+}: TriageSummary): string {
+  const row = (truth: Truth) =>
+    Object.entries(answers[truth])
+      .filter(([, count]) => count > 0)
+      .map(([outcome, count]) => `${count.toString()} ${outcome}`)
+      .join(', ') || 'none';
+  return [
+    `Real bugs           ${row('real')}`,
+    `False alarms        ${row('false-alarm')}`,
+    `Unchecked findings  ${row('unknown')}`,
+    `Review              ${review.foundOrder.toString()} findings read to reach the real one in ${review.versions.toString()} versions in CodeQL's order, ${review.rankedOrder.toString()} in the model's order`,
+  ].join('\n');
+}

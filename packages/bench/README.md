@@ -32,3 +32,19 @@ CI runs the benchmark with npm-hunter's queries on every change, and fails when 
 | npm-hunter 0.1.0 ([results](results/development-custom.json))  | 5 of 16 (31%, 14–56%)            | 12 of 13      | 5 of 6                   | 6         |
 
 The [queries' README](../core/queries/README.md) explains the changes. The queries were tuned on these pairs, so the numbers above overstate how well they generalise. The held-out pairs give the honest figure.
+
+## Triage evaluation
+
+`pnpm bench triage [model]` asks a local model, served by Ollama, about the findings that the last `pnpm bench` saved. It needs no new scan, and takes seconds once the model has answered once. Each finding is labelled by where it lies:
+
+- **real bug:** inside the fixed code of a vulnerable version, or of a patched version that a later advisory lists as still vulnerable;
+- **false alarm:** inside the fixed code of a version whose fix is complete;
+- **unchecked:** anywhere else. These are only counted.
+
+The saved analyses stay in npm-hunter's data folder and never enter the repository, because an unchecked finding could be an unreported bug. The results in [results](results) name only the package and version of each labelled finding.
+
+| Model, prompt                                                                             | Real bugs (9)              | False alarms (1) | Findings read to reach the real one (7 versions) |
+| ----------------------------------------------------------------------------------------- | -------------------------- | ---------------- | ------------------------------------------------ |
+| qwen2.5-coder:7b, triage/v1 ([results](results/triage-development-qwen2.5-coder-7b.json)) | 8 uncertain, 1 likely safe | 1 likely safe    | 7 in CodeQL's order, 7 in the model's            |
+
+With prompt v1, this model never calls a finding likely exploitable. On these pairs CodeQL already lists the real finding first, so ranking cannot gain anything here yet. Ten labelled findings are too few for firm conclusions.

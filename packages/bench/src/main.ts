@@ -1,10 +1,16 @@
-import { printable } from '@npm-hunter/core';
+import { DEFAULT_TRIAGE_MODEL, printable } from '@npm-hunter/core';
 import { querySetSchema, type QuerySet } from '@npm-hunter/core/contract';
 import { resultsPath, runDevelopment } from './development.js';
 import { formatSummary } from './run-benchmark.js';
+import {
+  evaluateTriage,
+  formatTriageSummary,
+  triageResultsPath,
+} from './triage-eval.js';
 
 const USAGE = `Usage:
-  pnpm bench [custom|stock]   Score npm-hunter's queries (the default) or only GitHub's`;
+  pnpm bench [custom|stock]   Score npm-hunter's queries (the default) or only GitHub's
+  pnpm bench triage [model]   Score a local model's triage of the saved findings`;
 
 async function run(queries: QuerySet): Promise<void> {
   const results = await runDevelopment(queries, (line) => {
@@ -14,14 +20,28 @@ async function run(queries: QuerySet): Promise<void> {
   console.log(`Saved to ${resultsPath(queries)}`);
 }
 
+async function triage(model: string): Promise<void> {
+  const results = await evaluateTriage(model, (line) => {
+    console.log(line);
+  });
+  console.log(`\n${formatTriageSummary(results.summary)}\n`);
+  console.log(`Saved to ${triageResultsPath(model)}`);
+}
+
 const [input = 'custom', ...rest] = process.argv.slice(2);
 const queries = querySetSchema.safeParse(input);
-if (!queries.success || rest.length > 0) {
+const task =
+  input === 'triage' && rest.length <= 1
+    ? () => triage(rest[0] ?? DEFAULT_TRIAGE_MODEL)
+    : queries.success && rest.length === 0
+      ? () => run(queries.data)
+      : undefined;
+if (!task) {
   console.error(USAGE);
   process.exitCode = 2;
 } else {
   try {
-    await run(queries.data);
+    await task();
   } catch (error) {
     console.error(
       printable(

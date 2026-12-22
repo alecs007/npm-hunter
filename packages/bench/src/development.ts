@@ -9,12 +9,43 @@ import {
   type QuerySet,
 } from '@npm-hunter/core/contract';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { corpusSchema } from './corpus.js';
+import { dirname, join } from 'node:path';
+import { corpusSchema, type Pair } from './corpus.js';
 import { fetchPair } from './fetch-pair.js';
 import { runBenchmark } from './run-benchmark.js';
 
 const ROOT = join(import.meta.dirname, '..');
+
+/**
+ * The last analysis of each version, which the triage evaluation reuses. It stays on
+ * this computer, because a finding outside the fixed code could be an unreported bug.
+ */
+export function analysisPath(
+  queries: QuerySet,
+  name: string,
+  version: string,
+): string {
+  return join(
+    dataDirectory(),
+    'benchmark',
+    'analyses',
+    queries,
+    `${name.replace('/', '+')}@${version}.json`,
+  );
+}
+
+/** The pairs that queries and prompts may be tuned on. */
+export async function developmentPairs(): Promise<Pair[]> {
+  const corpus = corpusSchema.parse(
+    JSON.parse(await readFile(join(ROOT, 'corpus.json'), 'utf8')),
+  );
+  return corpus.filter(({ split }) => split === 'development');
+}
+
+/** Where the benchmark keeps each version it downloaded, unpacked. */
+export function packagesDirectory(): string {
+  return join(dataDirectory(), 'benchmark', 'packages');
+}
 
 /** Results live in the repository, so that a run can be committed and compared. */
 export function resultsPath(queries: QuerySet): string {
@@ -27,24 +58,24 @@ export async function runDevelopment(
   onLine: (line: string) => void,
 ): Promise<BenchmarkResults> {
   const data = dataDirectory();
-  const corpus = corpusSchema.parse(
-    JSON.parse(await readFile(join(ROOT, 'corpus.json'), 'utf8')),
-  );
   const detector = await createCodeqlDetector(
     join(data, 'tools', 'codeql', 'codeql'),
     queries,
   );
-  const results = await runBenchmark(
-    corpus.filter(({ split }) => split === 'development'),
-    {
-      fetchPair: (pair) => fetchPair(pair, join(data, 'benchmark', 'packages')),
-      analyze: async (name, version) => {
-        const options = { detector, workDirectory: join(data, 'work') };
-        return (await startAnalysis({ name, version }, options)).finished;
-      },
-      onLine,
+  const results = await runBenchmark(await developmentPairs(), {
+    fetchPair: (pair) => fetchPair(pair, packagesDirectory()),
+    analyze: async (name, version) => {
+      const options = { detector, workDirectory: join(data, 'work') };
+      const analysis = await (
+        await startAnalysis({ name, version }, options)
+      ).finished;
+      const path = analysisPath(queries, name, version);
+      await mkdir(dirname(path), { recursive: true });
+      await writeFile(path, JSON.stringify(analysis));
+      return analysis;
     },
-  );
+    onLine,
+  });
   await mkdir(join(ROOT, 'results'), { recursive: true });
   await writeFile(
     resultsPath(queries),

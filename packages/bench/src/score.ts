@@ -24,7 +24,7 @@ export function scoreVersion(
   };
 }
 
-function isInside(
+export function isInside(
   { sink, copies }: Finding,
   { file, start, end }: Region,
 ): boolean {

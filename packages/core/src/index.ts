@@ -9,7 +9,8 @@ export {
   loadCodeqlTerms,
 } from './detect/install-codeql.js';
 export { intakePackage } from './intake/intake-package.js';
-export { createOllamaModel } from './triage/ollama.js';
+export { createOllamaModel, DEFAULT_TRIAGE_MODEL } from './triage/ollama.js';
+export { rankFindings } from './triage/rank.js';
 export type { TriageModel } from './triage/model.js';
 export { PROMPT_VERSION, triageFindings } from './triage/triage-findings.js';
 export { parsePackageSpec, type PackageSpec } from './intake/package-spec.js';

@@ -3,11 +3,20 @@ import type {
   Analysis,
   CodeLocation,
   Finding,
+  Triage,
 } from '@npm-hunter/core/contract';
 
 /** Formats an analysis for the terminal. */
 export function formatAnalysis(analysis: Analysis): string {
-  const { package: pkg, engine, status, error, warnings, findings } = analysis;
+  const {
+    package: pkg,
+    engine,
+    status,
+    error,
+    warnings,
+    findings,
+    triage,
+  } = analysis;
   const lines = [
     `${pkg.name}@${pkg.version} (${pkg.license} license, CodeQL ${engine.codeql})`,
     ...warnings.map(({ message }) => `Warning: ${message}`),
@@ -17,6 +26,7 @@ export function formatAnalysis(analysis: Analysis): string {
     ...findings.flatMap((finding, index) => [
       '',
       ...formatFinding(finding, index + 1),
+      ...formatTriage(triage.find(({ findingId }) => findingId === finding.id)),
     ]),
   ];
   return printable(lines.join('\n'));
@@ -43,6 +53,21 @@ function formatFinding(
       : []),
     ...formatSnippet(sink),
   ];
+}
+
+const VERDICTS = {
+  'likely-exploitable': 'likely exploitable',
+  uncertain: 'uncertain',
+  'likely-safe': 'likely safe',
+};
+
+/** The model's opinion, which the user still has to check. */
+function formatTriage(triage: Triage | undefined): string[] {
+  if (!triage) return [];
+  if (triage.status === 'failed') {
+    return [`  Model: could not judge it (${triage.reason})`];
+  }
+  return [`  Model: ${VERDICTS[triage.verdict]}. ${triage.rationale}`];
 }
 
 function formatSnippet({

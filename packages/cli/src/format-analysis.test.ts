@@ -63,6 +63,36 @@ describe('formatAnalysis', () => {
     );
   });
 
+  it.each([
+    [
+      {
+        status: 'ok' as const,
+        findingId: 'f1',
+        verdict: 'likely-exploitable' as const,
+        rationale: 'The key is not checked.',
+        provenance: {
+          model: 'm',
+          modelDigest: 'd',
+          promptVersion: 'v',
+          inputHash: 'h',
+        },
+      },
+      'Model: likely exploitable. The key is not checked.',
+    ],
+    [
+      {
+        status: 'failed' as const,
+        findingId: 'f1',
+        reason: 'timeout' as const,
+      },
+      'Model: could not judge it (timeout)',
+    ],
+  ])('shows what the model said about a finding', (triage, text) => {
+    expect(
+      formatAnalysis(analysis({ findings: [finding], triage: [triage] })),
+    ).toContain(text);
+  });
+
   it('does not present an incomplete analysis as a clean result', () => {
     const output = formatAnalysis(analysis({ warnings: [warning] }));
     expect(output).toContain('Warning: CodeQL skipped code');

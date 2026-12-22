@@ -52,11 +52,13 @@ beforeEach(async () => {
 });
 afterEach(() => rm(directory, { recursive: true }));
 
-async function analyze(
-  detector: () => Promise<DetectorOutput>,
-): Promise<Analysis> {
+/** Turns a function into a detector, as createCodeqlDetector does. */
+const detect = (scan: () => Promise<DetectorOutput>) =>
+  Object.assign(scan, { queryPack: '1.0.0 with npm-hunter 0.1.0' });
+
+async function analyze(scan: () => Promise<DetectorOutput>): Promise<Analysis> {
   const { finished } = await startAnalysis(manifest, {
-    detector,
+    detector: detect(scan),
     workDirectory: directory,
   });
   return finished;
@@ -65,7 +67,7 @@ async function analyze(
 describe('startAnalysis', () => {
   it('returns a valid running analysis before the scan ends', async () => {
     const { running, finished } = await startAnalysis(manifest, {
-      detector: () => Promise.resolve(clean),
+      detector: detect(() => Promise.resolve(clean)),
       workDirectory: directory,
     });
     expect(analysisSchema.parse(running).status).toBe('running');
@@ -76,6 +78,7 @@ describe('startAnalysis', () => {
     const analysis = await analyze(() => Promise.resolve(clean));
     expect(analysisSchema.parse(analysis)).toMatchObject({
       status: 'done',
+      engine: { queryPack: '1.0.0 with npm-hunter 0.1.0' },
       warnings: [],
     });
     expect(await readdir(directory)).toEqual([]);

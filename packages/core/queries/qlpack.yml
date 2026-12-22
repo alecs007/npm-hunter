@@ -1,0 +1,6 @@
+name: npm-hunter/prototype-pollution
+version: 0.1.0
+library: false
+dependencies:
+  # The version in the CodeQL bundle that npm-hunter setup installs.
+  codeql/javascript-all: 3.0.2

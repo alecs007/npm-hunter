@@ -5,7 +5,8 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores(['**/dist/']),
+  // Query test cases are inputs for CodeQL, and their results name exact lines.
+  globalIgnores(['**/dist/', 'packages/core/queries/test/']),
   js.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],

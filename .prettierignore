@@ -1,1 +1,4 @@
 pnpm-lock.yaml
+packages/core/queries/test/
+# Written by pnpm bench
+packages/bench/results/

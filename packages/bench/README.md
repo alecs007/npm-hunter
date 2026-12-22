@@ -35,7 +35,7 @@ The [queries' README](../core/queries/README.md) explains the changes. The queri
 
 ## Triage evaluation
 
-`pnpm bench triage [model]` asks a local model, served by Ollama, about the findings that the last `pnpm bench` saved. It needs no new scan, and takes seconds once the model has answered once. Each finding is labelled by where it lies:
+`pnpm bench triage [model ...] [v1|v2 ...]` asks each local model, served by Ollama, with each version of the prompt, about the findings that the last `pnpm bench` saved, and prints a row for each. It needs no new scan, and takes seconds once a model has answered once. Without arguments it scores the default model and prompt. Each finding is labelled by where it lies:
 
 - **real bug:** inside the fixed code of a vulnerable version, or of a patched version that a later advisory lists as still vulnerable;
 - **false alarm:** inside the fixed code of a version whose fix is complete;
@@ -43,8 +43,23 @@ The [queries' README](../core/queries/README.md) explains the changes. The queri
 
 The saved analyses stay in npm-hunter's data folder and never enter the repository, because an unchecked finding could be an unreported bug. The results in [results](results) name only the package and version of each labelled finding.
 
-| Model, prompt                                                                             | Real bugs (9)              | False alarms (1) | Findings read to reach the real one (7 versions) |
-| ----------------------------------------------------------------------------------------- | -------------------------- | ---------------- | ------------------------------------------------ |
-| qwen2.5-coder:7b, triage/v1 ([results](results/triage-development-qwen2.5-coder-7b.json)) | 8 uncertain, 1 likely safe | 1 likely safe    | 7 in CodeQL's order, 7 in the model's            |
+Each cell counts the answers likely exploitable, uncertain and likely safe, in that order:
 
-With prompt v1, this model never calls a finding likely exploitable. On these pairs CodeQL already lists the real finding first, so ranking cannot gain anything here yet. Ten labelled findings are too few for firm conclusions.
+| Model, prompt                                            | Real bugs (9) | False alarms (1) | Unchecked (6) |
+| -------------------------------------------------------- | ------------- | ---------------- | ------------- |
+| qwen2.5-coder:7b, [v1](../core/prompts/triage/v1.md)     | 0 / 8 / 1     | 0 / 0 / 1        | 0 / 5 / 1     |
+| **qwen2.5-coder:7b, [v2](../core/prompts/triage/v2.md)** | **7 / 2 / 0** | **0 / 1 / 0**    | **6 / 0 / 0** |
+| qwen3.5:4b, v1                                           | 8 / 0 / 1     | 1 / 0 / 0        | 4 / 0 / 2     |
+| qwen3.5:4b, v2                                           | 8 / 0 / 1     | 1 / 0 / 0        | 6 / 0 / 0     |
+| qwen3:8b, v1                                             | 3 / 0 / 6     | 1 / 0 / 0        | 0 / 0 / 6     |
+| qwen3:8b, v2                                             | 6 / 1 / 2     | 0 / 1 / 0        | 6 / 0 / 0     |
+
+The [results](results) hold each run. All six take about seven minutes on a laptop with a 6 GB RTX 3060. Thinking is turned off: qwen3.5:4b thought for 86 seconds on a one-line question, so real findings would pass the two-minute limit.
+
+npm-hunter uses qwen2.5-coder:7b with prompt v2, the only run that calls no real bug likely safe and does not call the false alarm likely exploitable. Calling a real bug safe is the costly mistake, because a reviewer may skip it. Prompt v1 made the model hedge, and its example of an array key was repeated in rationales where it did not apply. Prompt v2 asks for the key's source, the check and the objects' prototype before the verdict.
+
+The limits are as important as the numbers:
+
+- Ten labelled findings, one of them a false alarm, cannot show that a model separates real bugs from false alarms. Answering likely exploitable every time would score almost as well.
+- Prompt v2 was written after reading answers on these same findings, so its score here is optimistic. The held-out pairs, run once at the end, give the fair measure.
+- In each of the 7 versions with a real bug, CodeQL already lists it first, so ranking by verdict has nothing to improve here.

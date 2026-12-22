@@ -35,7 +35,7 @@ ollama serve                    # listens on 127.0.0.1 only
 ollama pull qwen2.5-coder:7b    # once, about 4.7 GB
 ```
 
-Without Ollama, findings show as not triaged. The model sees the code along each finding's path without its comments and without the package's name.
+Without Ollama, findings show as not triaged. The model sees the code along each finding's path without its comments and without the package's name. The model and prompt were chosen by comparing them on the benchmark's findings, as the [benchmark's README](packages/bench/README.md#triage-evaluation) describes.
 
 ## Status
 

@@ -1,0 +1,100 @@
+{
+  "model": {
+    "name": "qwen3:8b",
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41"
+  },
+  "promptVersion": "triage/v1",
+  "queryPack": "2.5.2 with npm-hunter 0.1.0",
+  "summary": {
+    "answers": {
+      "real": {
+        "likely-exploitable": 3,
+        "uncertain": 0,
+        "likely-safe": 6,
+        "failed": 0,
+        "not-triaged": 0
+      },
+      "false-alarm": {
+        "likely-exploitable": 1,
+        "uncertain": 0,
+        "likely-safe": 0,
+        "failed": 0,
+        "not-triaged": 0
+      },
+      "unknown": {
+        "likely-exploitable": 0,
+        "uncertain": 0,
+        "likely-safe": 6,
+        "failed": 0,
+        "not-triaged": 0
+      }
+    },
+    "review": {
+      "versions": 7,
+      "foundOrder": 7,
+      "rankedOrder": 7
+    }
+  },
+  "findings": [
+    {
+      "package": "merge-deep",
+      "version": "3.0.2",
+      "truth": "real",
+      "outcome": "likely-safe"
+    },
+    {
+      "package": "dset",
+      "version": "2.0.0",
+      "truth": "real",
+      "outcome": "likely-safe"
+    },
+    {
+      "package": "dset",
+      "version": "2.0.1",
+      "truth": "real",
+      "outcome": "likely-safe"
+    },
+    {
+      "package": "set-in",
+      "version": "2.0.1",
+      "truth": "real",
+      "outcome": "likely-safe"
+    },
+    {
+      "package": "set-in",
+      "version": "2.0.3",
+      "truth": "real",
+      "outcome": "likely-safe"
+    },
+    {
+      "package": "json8-merge-patch",
+      "version": "1.0.3",
+      "truth": "false-alarm",
+      "outcome": "likely-exploitable"
+    },
+    {
+      "package": "dotty",
+      "version": "0.1.1",
+      "truth": "real",
+      "outcome": "likely-exploitable"
+    },
+    {
+      "package": "dotty",
+      "version": "0.1.1",
+      "truth": "real",
+      "outcome": "likely-safe"
+    },
+    {
+      "package": "@strikeentco/set",
+      "version": "1.0.1",
+      "truth": "real",
+      "outcome": "likely-exploitable"
+    },
+    {
+      "package": "@strikeentco/set",
+      "version": "1.0.1",
+      "truth": "real",
+      "outcome": "likely-exploitable"
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import type {
 } from '@npm-hunter/core/contract';
 import { useEffect, useState } from 'react';
 import { errorMessage, getBenchmark, runBenchmark } from '../api';
+import { TriageBenchmark } from './triage-benchmark';
 import { Button } from './ui/button';
 
 const POLL_MS = 2000;
@@ -49,6 +50,7 @@ export function BenchmarkPage() {
         </p>
       )}
       {status && <BenchmarkView status={status} onRun={start} />}
+      <TriageBenchmark />
     </div>
   );
 }

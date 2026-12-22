@@ -13,6 +13,21 @@ const tagsSchema = z.object({
 });
 const chatSchema = z.object({ message: z.object({ content: z.string() }) });
 
+/** The models that Ollama serves, or an empty list when it is not running. */
+export async function listOllamaModels(
+  fetcher: typeof fetch = fetch,
+): Promise<string[]> {
+  return ((await fetchModels(fetcher)) ?? []).map(({ name }) => name);
+}
+
+async function fetchModels(fetcher: typeof fetch) {
+  const response = await fetcher(`${OLLAMA_URL}/api/tags`).catch(
+    () => undefined,
+  );
+  if (!response?.ok) return null;
+  return tagsSchema.parse(await response.json()).models;
+}
+
 /** Uses a model that Ollama serves, with settings that make answers repeatable. */
 export function createOllamaModel(
   model: string,
@@ -20,12 +35,9 @@ export function createOllamaModel(
 ): TriageModel {
   return {
     describe: async () => {
-      const response = await fetcher(`${OLLAMA_URL}/api/tags`).catch(
-        () => undefined,
+      const found = (await fetchModels(fetcher))?.find(
+        ({ name }) => name === model,
       );
-      if (!response?.ok) return null;
-      const { models } = tagsSchema.parse(await response.json());
-      const found = models.find(({ name }) => name === model);
       return found ? { name: found.name, digest: found.digest } : null;
     },
     answer: async ({ system, user, schema, signal }) => {

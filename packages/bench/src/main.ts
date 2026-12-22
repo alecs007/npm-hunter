@@ -2,23 +2,26 @@ import {
   DEFAULT_PROMPT_VERSION,
   DEFAULT_TRIAGE_MODEL,
   printable,
-  PROMPT_VERSIONS,
-  type PromptVersion,
 } from '@npm-hunter/core';
-import { querySetSchema, type QuerySet } from '@npm-hunter/core/contract';
+import {
+  promptVersionSchema,
+  querySetSchema,
+  type PromptVersion,
+  type QuerySet,
+  type TriageResults,
+} from '@npm-hunter/core/contract';
 import { resultsPath, runDevelopment } from './development.js';
 import { formatSummary } from './run-benchmark.js';
 import {
   evaluateTriage,
   formatTriageComparison,
   triageResultsPath,
-  type TriageResults,
 } from './triage-eval.js';
 
 const USAGE = `Usage:
   pnpm bench [custom|stock]
       Score npm-hunter's queries (the default) or only GitHub's
-  pnpm bench triage [model ...] [${PROMPT_VERSIONS.map((version) => version.replace('triage/', '')).join('|')} ...]
+  pnpm bench triage [model ...] [${promptVersionSchema.options.map((version) => version.replace('triage/', '')).join('|')} ...]
       Score each local model with each prompt on the saved findings, and compare them`;
 
 async function run(queries: QuerySet): Promise<void> {
@@ -50,12 +53,10 @@ async function triage(
 
 /** Splits the arguments of \`pnpm bench triage\` into models and prompt versions. */
 function triageTask(args: string[]): (() => Promise<void>) | undefined {
-  const isPrompt = (arg: string) =>
-    PROMPT_VERSIONS.some((version) => version === `triage/${arg}`);
-  const models = args.filter((arg) => !isPrompt(arg));
-  const prompts = args
-    .filter(isPrompt)
-    .map((arg) => `triage/${arg}` as PromptVersion);
+  const prompt = (arg: string) =>
+    promptVersionSchema.safeParse(`triage/${arg}`).data;
+  const prompts = args.flatMap((arg) => prompt(arg) ?? []);
+  const models = args.filter((arg) => !prompt(arg));
   if (models.some((model) => model.startsWith('-'))) return undefined;
   return () =>
     triage(

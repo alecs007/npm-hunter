@@ -1,11 +1,16 @@
 import { AnalysisStore } from '@npm-hunter/core';
-import type { BenchmarkResults, QuerySet } from '@npm-hunter/core/contract';
+import type {
+  BenchmarkResults,
+  QuerySet,
+  TriageResults,
+} from '@npm-hunter/core/contract';
 import type { FastifyInstance, InjectOptions } from 'fastify';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Benchmark } from './benchmark-routes.js';
+import type { TriageBenchmark } from './triage-benchmark-routes.js';
 import { createServer } from './server.js';
 
 const host = '127.0.0.1:4770';
@@ -36,15 +41,35 @@ const results: BenchmarkResults = {
   excluded: [],
 };
 
+const counts = {
+  'likely-exploitable': 0,
+  uncertain: 0,
+  'likely-safe': 0,
+  failed: 0,
+  'not-triaged': 0,
+};
+const triageResults: TriageResults = {
+  model: { name: 'model:7b', digest: 'abc' },
+  promptVersion: 'triage/v2',
+  queryPack: '2.5.2 with npm-hunter 0.1.0',
+  summary: {
+    answers: { real: counts, 'false-alarm': counts, unknown: counts },
+    review: { versions: 0, foundOrder: 0, rankedOrder: 0 },
+  },
+  findings: [],
+};
+
 let directory: string;
 let server: FastifyInstance;
 let saved: Partial<Record<QuerySet, BenchmarkResults>>;
 let run: Benchmark['run'];
+let triageRun: TriageBenchmark['run'];
 
 beforeEach(() => {
   directory = mkdtempSync(join(tmpdir(), 'npm-hunter-test-'));
   saved = { custom: results };
   run = () => Promise.resolve(results);
+  triageRun = () => Promise.resolve(triageResults);
   server = createServer({
     store: new AnalysisStore(join(directory, 'analyses')),
     start: () => Promise.reject(new Error('Not used')),
@@ -57,6 +82,11 @@ beforeEach(() => {
     benchmark: {
       read: (queries) => Promise.resolve(saved[queries] ?? null),
       run: (queries, onLine) => run(queries, onLine),
+    },
+    triageBenchmark: {
+      read: () => Promise.resolve([triageResults]),
+      models: () => Promise.resolve(['model:7b']),
+      run: (input, onLine) => triageRun(input, onLine),
     },
     sandboxDirectory: join(directory, 'sandbox'),
     webDirectory: directory,
@@ -146,5 +176,56 @@ describe('benchmark', () => {
 
   it('refuses an unknown query set', async () => {
     expect((await start('all')).statusCode).toBe(400);
+  });
+});
+
+describe('triage benchmark', () => {
+  const triageStatus = async () =>
+    (await send({ url: '/api/triage-benchmark' })).json<unknown>();
+  const startTriage = (payload: object) =>
+    send({ method: 'POST', url: '/api/triage-benchmark', payload });
+
+  it('returns the saved runs and the models that Ollama serves', async () => {
+    expect(await triageStatus()).toEqual({
+      saved: [triageResults],
+      models: ['model:7b'],
+      run: null,
+    });
+  });
+
+  it('scores a model and prompt, showing each version, and holds the lock', async () => {
+    let finish: () => void = () => undefined;
+    triageRun = (_, onLine) => {
+      onLine('dset@2.0.0  real: likely-exploitable');
+      return new Promise((resolve) => {
+        finish = () => {
+          resolve(triageResults);
+        };
+      });
+    };
+    const input = { model: 'model:7b', promptVersion: 'triage/v2' };
+    expect((await startTriage(input)).statusCode).toBe(202);
+    expect(await triageStatus()).toMatchObject({
+      run: {
+        ...input,
+        state: 'running',
+        lines: ['dset@2.0.0  real: likely-exploitable'],
+      },
+    });
+    expect((await start('custom')).json()).toEqual({
+      message: 'The benchmark is running',
+    });
+    finish();
+    await expect
+      .poll(triageStatus)
+      .toMatchObject({ run: { state: 'done', error: null } });
+  });
+
+  it('refuses a prompt version that does not exist', async () => {
+    const response = await startTriage({
+      model: 'model:7b',
+      promptVersion: 'triage/v9',
+    });
+    expect(response.statusCode).toBe(400);
   });
 });

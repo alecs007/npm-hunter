@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createOllamaModel } from './ollama.js';
+import { createOllamaModel, listOllamaModels } from './ollama.js';
 
 describe('createOllamaModel', () => {
   it('finds the model and its digest on this computer only', async () => {
@@ -48,5 +48,21 @@ describe('createOllamaModel', () => {
       think: false,
       options: { temperature: 0, seed: 0, num_ctx: 8192 },
     });
+  });
+});
+
+describe('listOllamaModels', () => {
+  it('lists the downloaded models, or none when Ollama is not running', async () => {
+    const tags = Response.json({
+      models: [{ name: 'model:7b', digest: 'abc' }],
+    });
+    expect(await listOllamaModels(() => Promise.resolve(tags))).toEqual([
+      'model:7b',
+    ]);
+    expect(
+      await listOllamaModels(() =>
+        Promise.reject(new TypeError('fetch failed')),
+      ),
+    ).toEqual([]);
   });
 });

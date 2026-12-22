@@ -24,6 +24,10 @@ import { z } from 'zod';
 import { registerBenchmarkRoutes, type Benchmark } from './benchmark-routes.js';
 import { CodeqlLock } from './codeql-lock.js';
 import { RequestError } from './request-error.js';
+import {
+  registerTriageBenchmarkRoutes,
+  type TriageBenchmark,
+} from './triage-benchmark-routes.js';
 import { runAndSave } from './sandbox.js';
 import { registerSetupRoutes, type CodeqlSetup } from './setup-routes.js';
 
@@ -32,6 +36,7 @@ type Options = {
   start: (spec: PackageSpec) => Promise<StartedAnalysis>;
   codeqlSetup: CodeqlSetup;
   benchmark: Benchmark;
+  triageBenchmark: TriageBenchmark;
   sandboxDirectory: string;
   webDirectory: string;
   port: number;
@@ -51,6 +56,7 @@ export function createServer({
   start,
   codeqlSetup,
   benchmark,
+  triageBenchmark,
   sandboxDirectory,
   webDirectory,
   port,
@@ -104,6 +110,7 @@ export function createServer({
   void server.register(fastifyStatic, { root: webDirectory });
   registerSetupRoutes(server, codeqlSetup, lock);
   registerBenchmarkRoutes(server, benchmark, lock);
+  registerTriageBenchmarkRoutes(server, triageBenchmark, lock);
 
   server.get('/api/analyses', (): AnalysisSummary[] => {
     const { analyses, unreadable } = store.list();

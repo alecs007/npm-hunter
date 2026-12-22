@@ -35,7 +35,7 @@ The [queries' README](../core/queries/README.md) explains the changes. The queri
 
 ## Triage evaluation
 
-`pnpm bench triage [model ...] [v1|v2 ...]` asks each local model, served by Ollama, with each version of the prompt, about the findings that the last `pnpm bench` saved, and prints a row for each. It needs no new scan, and takes seconds once a model has answered once. Without arguments it scores the default model and prompt. Each finding is labelled by where it lies:
+`pnpm bench triage [model ...] [v1|v2 ...]` asks each local model, served by Ollama, with each version of the prompt, about the findings that the last `pnpm bench` saved, and prints a row for each. It needs no new scan, and takes seconds once a model has answered once. Without arguments it scores the default model and prompt. The Benchmark page of the web interface shows the same table, and runs one model and prompt at a time. Each finding is labelled by where it lies:
 
 - **real bug:** inside the fixed code of a vulnerable version, or of a patched version that a later advisory lists as still vulnerable;
 - **false alarm:** inside the fixed code of a version whose fix is complete;

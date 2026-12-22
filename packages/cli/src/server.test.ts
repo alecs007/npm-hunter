@@ -88,6 +88,12 @@ beforeEach(() => {
       requested.push(`${name}@${version}`);
       return start();
     },
+    codeqlSetup: {
+      download: { url: 'https://example.com/codeql', directory, size: '' },
+      isInstalled: () => Promise.resolve(true),
+      loadTerms: () => Promise.resolve(''),
+      install: () => Promise.resolve(),
+    },
     sandboxDirectory: join(directory, 'sandbox'),
     webDirectory: directory,
     port: 4770,

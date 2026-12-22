@@ -19,6 +19,25 @@ export const CODEQL_RELEASE: CodeqlRelease = {
 };
 
 export const CODEQL_TERMS_URL = `https://raw.githubusercontent.com/github/codeql-cli-binaries/v${CODEQL_VERSION}/LICENSE.md`;
+export const CODEQL_SIZE = 'about 140 MB to download, 290 MB installed';
+
+/** Throws unless CodeQL can be installed on this computer. */
+export function checkPlatform(): void {
+  if (process.platform !== 'linux' || process.arch !== 'x64') {
+    throw new Error('Setup supports only 64-bit Linux on x86');
+  }
+}
+
+/** Downloads the terms of CodeQL, which the user must accept before installing it. */
+export async function loadCodeqlTerms(fetcher = fetch): Promise<string> {
+  const response = await fetcher(CODEQL_TERMS_URL).catch(() => undefined);
+  if (!response?.ok) {
+    throw new Error(
+      `Could not load the terms of CodeQL from ${CODEQL_TERMS_URL}`,
+    );
+  }
+  return response.text();
+}
 
 type Options = {
   release?: CodeqlRelease;
@@ -34,6 +53,7 @@ export async function installCodeql(
   directory: string,
   { release = CODEQL_RELEASE, fetcher = fetch, onProgress }: Options = {},
 ): Promise<void> {
+  checkPlatform();
   // A fixed name, so that the next attempt cleans up after an interrupted one.
   const workspace = join(dirname(directory), 'codeql-setup');
   await rm(workspace, { recursive: true, force: true });

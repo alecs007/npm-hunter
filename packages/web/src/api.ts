@@ -1,11 +1,14 @@
 import {
   analysisSchema,
   analysisSummarySchema,
+  codeqlStatusSchema,
+  codeqlTermsSchema,
   sandboxResultSchema,
   scriptInputSchema,
   scriptSchema,
   type Analysis,
   type AnalysisSummary,
+  type CodeqlStatus,
   type DecisionInput,
   type Report,
   type SandboxResult,
@@ -20,7 +23,7 @@ async function request<T>(
   init?: RequestInit,
 ): Promise<T> {
   // The development server answers without JSON when the engine is not running.
-  const { response, body } = await fetch(`/api/analyses${path}`, init)
+  const { response, body } = await fetch(`/api${path}`, init)
     .then(async (response) => ({
       response,
       body: (await response.json()) as unknown,
@@ -43,15 +46,19 @@ function sendJson(method: string, body: unknown): RequestInit {
 }
 
 export function listAnalyses(): Promise<AnalysisSummary[]> {
-  return request(z.array(analysisSummarySchema), '');
+  return request(z.array(analysisSummarySchema), '/analyses');
 }
 
 export function startAnalysis(spec: string): Promise<Analysis> {
-  return request(analysisSchema, '', sendJson('POST', { package: spec }));
+  return request(
+    analysisSchema,
+    '/analyses',
+    sendJson('POST', { package: spec }),
+  );
 }
 
 export function getAnalysis(id: string): Promise<Analysis> {
-  return request(analysisSchema, `/${encodeURIComponent(id)}`);
+  return request(analysisSchema, `/analyses/${encodeURIComponent(id)}`);
 }
 
 export function saveDecision(
@@ -121,8 +128,24 @@ export function runScript(
   return request(sandboxResultSchema, path, sendJson('POST', { script }));
 }
 
+export function getCodeqlStatus(): Promise<CodeqlStatus> {
+  return request(codeqlStatusSchema, '/codeql');
+}
+
+export async function loadCodeqlTerms(): Promise<string> {
+  return (await request(codeqlTermsSchema, '/codeql/terms')).terms;
+}
+
+export function installCodeql(): Promise<CodeqlStatus> {
+  return request(
+    codeqlStatusSchema,
+    '/codeql/install',
+    sendJson('POST', { acceptTerms: true }),
+  );
+}
+
 function findingPath(analysisId: string, findingId: string): string {
-  return `/${encodeURIComponent(analysisId)}/findings/${encodeURIComponent(findingId)}`;
+  return `/analyses/${encodeURIComponent(analysisId)}/findings/${encodeURIComponent(findingId)}`;
 }
 
 export function errorMessage(error: unknown): string {

@@ -21,11 +21,15 @@ import {
 import fastify, { type FastifyInstance } from 'fastify';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
+import { CodeqlLock } from './codeql-lock.js';
+import { RequestError } from './request-error.js';
 import { runAndSave } from './sandbox.js';
+import { registerSetupRoutes, type CodeqlSetup } from './setup-routes.js';
 
 type Options = {
   store: AnalysisStore;
   start: (spec: PackageSpec) => Promise<StartedAnalysis>;
+  codeqlSetup: CodeqlSetup;
   sandboxDirectory: string;
   webDirectory: string;
   port: number;
@@ -39,25 +43,17 @@ const SECURITY_HEADERS = {
   'x-content-type-options': 'nosniff',
 };
 
-class RequestError extends Error {
-  readonly statusCode: number;
-
-  constructor(statusCode: number, message: string) {
-    super(message);
-    this.statusCode = statusCode;
-  }
-}
-
 /** Serves the web interface and its API to the user's own browser. */
 export function createServer({
   store,
   start,
+  codeqlSetup,
   sandboxDirectory,
   webDirectory,
   port,
 }: Options): FastifyInstance {
   const server = fastify();
-  let scanning = false;
+  const lock = new CodeqlLock();
   let running: Analysis | undefined;
 
   const find = (id: string): Analysis => {
@@ -103,6 +99,7 @@ export function createServer({
   );
 
   void server.register(fastifyStatic, { root: webDirectory });
+  registerSetupRoutes(server, codeqlSetup, lock);
 
   server.get('/api/analyses', (): AnalysisSummary[] => {
     const { analyses, unreadable } = store.list();
@@ -113,32 +110,30 @@ export function createServer({
 
   server.post('/api/analyses', async (request, reply) => {
     const { package: input } = newAnalysisSchema.parse(request.body);
-    if (scanning)
-      throw new RequestError(409, 'Another package is being analysed');
-    scanning = true;
+    const release = lock.acquire('Another package is being analysed');
     const started = await Promise.resolve(input)
       .then(parsePackageSpec)
       .then(start)
       .catch((error: unknown) => {
-        scanning = false;
+        release();
         throw new RequestError(
           422,
           error instanceof Error ? error.message : String(error),
         );
       });
     running = started.running;
-    void finish(started.finished);
+    void finish(started.finished, release);
     return reply.code(202).send(started.running);
   });
 
-  const finish = async (finished: Promise<Analysis>) => {
+  const finish = async (finished: Promise<Analysis>, release: () => void) => {
     try {
       store.add(await finished);
     } catch (error) {
       console.error('The analysis could not be saved:', error);
     } finally {
       running = undefined;
-      scanning = false;
+      release();
     }
   };
 

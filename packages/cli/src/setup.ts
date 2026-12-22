@@ -1,8 +1,10 @@
 import {
   CODEQL_RELEASE,
-  CODEQL_TERMS_URL,
+  CODEQL_SIZE,
+  checkPlatform,
   createCodeqlDetector,
   installCodeql,
+  loadCodeqlTerms,
   printable,
 } from '@npm-hunter/core';
 import { dirname } from 'node:path';
@@ -18,25 +20,18 @@ export async function setup(executable: string): Promise<void> {
     console.log('CodeQL is already installed.');
     return;
   }
-  if (process.platform !== 'linux' || process.arch !== 'x64') {
-    throw new Error('Setup supports only 64-bit Linux on x86');
-  }
+  checkPlatform();
   if (!process.stdin.isTTY) {
     throw new Error(
       'Run setup in a terminal, because you need to accept the terms of CodeQL',
     );
   }
 
-  const terms = await fetch(CODEQL_TERMS_URL);
-  if (!terms.ok)
-    throw new Error(
-      `Could not load the terms of CodeQL from ${CODEQL_TERMS_URL}`,
-    );
-  console.log(printable(await terms.text()));
+  console.log(printable(await loadCodeqlTerms()));
   console.log(`npm-hunter uses GitHub's CodeQL, which has the terms above.
   From:    ${CODEQL_RELEASE.url}
   To:      ${dirname(executable)}
-  Size:    about 140 MB to download, 290 MB installed
+  Size:    ${CODEQL_SIZE}
 `);
   const prompt = createInterface({
     input: process.stdin,

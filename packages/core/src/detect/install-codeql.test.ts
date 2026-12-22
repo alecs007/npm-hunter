@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { create } from 'tar';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CODEQL_VERSION } from './codeql.js';
-import { installCodeql } from './install-codeql.js';
+import { installCodeql, loadCodeqlTerms } from './install-codeql.js';
 
 let parent: string;
 let directory: string;
@@ -49,6 +49,25 @@ async function existingInstallation() {
   await mkdir(directory, { recursive: true });
   await writeFile(join(directory, 'old'), '');
 }
+
+describe('loadCodeqlTerms', () => {
+  it('returns the text of the terms', async () => {
+    const fetcher = () => Promise.resolve(new Response('The terms'));
+    expect(await loadCodeqlTerms(fetcher)).toBe('The terms');
+  });
+
+  it.each([
+    [
+      'answers with an error',
+      () => Promise.resolve(new Response('', { status: 404 })),
+    ],
+    ['cannot be reached', () => Promise.reject(new TypeError('fetch failed'))],
+  ])('explains when the server %s', async (_, fetcher) => {
+    await expect(loadCodeqlTerms(fetcher)).rejects.toThrow(
+      'Could not load the terms of CodeQL',
+    );
+  });
+});
 
 describe('installCodeql', () => {
   it('installs a working CodeQL and leaves no temporary files', async () => {

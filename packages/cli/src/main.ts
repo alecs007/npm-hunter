@@ -1,8 +1,12 @@
 #!/usr/bin/env node
 import {
   AnalysisStore,
+  CODEQL_RELEASE,
+  CODEQL_SIZE,
   createCodeqlDetector,
   dataDirectory,
+  installCodeql,
+  loadCodeqlTerms,
   parsePackageSpec,
   printable,
   startAnalysis,
@@ -30,18 +34,38 @@ const codeql = join(data, 'tools', 'codeql', 'codeql');
 
 const openStore = () => new AnalysisStore(join(data, 'analyses'));
 
-async function createEngine() {
-  const detector = await createCodeqlDetector(codeql);
+/** Checks CodeQL at every analysis, so that the web interface can install it meanwhile. */
+function createEngine() {
   return {
     store: openStore(),
-    start: (spec: PackageSpec) =>
-      startAnalysis(spec, { detector, workDirectory: join(data, 'work') }),
+    start: async (spec: PackageSpec) =>
+      startAnalysis(spec, {
+        detector: await createCodeqlDetector(codeql),
+        workDirectory: join(data, 'work'),
+      }),
   };
 }
 
+const codeqlSetup = {
+  download: {
+    url: CODEQL_RELEASE.url,
+    directory: dirname(codeql),
+    size: CODEQL_SIZE,
+  },
+  isInstalled: () =>
+    createCodeqlDetector(codeql).then(
+      () => true,
+      () => false,
+    ),
+  loadTerms: () => loadCodeqlTerms(),
+  install: (
+    onProgress: (received: number, total: number | undefined) => void,
+  ) => installCodeql(dirname(codeql), { onProgress }),
+};
+
 async function analyze(input: string): Promise<void> {
   const spec = parsePackageSpec(input);
-  const { store, start } = await createEngine();
+  const { store, start } = createEngine();
   console.error(`Analysing ${spec.name}@${spec.version}...`);
   const { finished } = await start(spec);
   const analysis = await finished;
@@ -53,12 +77,13 @@ async function analyze(input: string): Promise<void> {
 }
 
 async function ui(): Promise<void> {
-  const engine = await createEngine();
+  const engine = createEngine();
   const page = fileURLToPath(
     import.meta.resolve('@npm-hunter/web/dist/index.html'),
   );
   const server = createServer({
     ...engine,
+    codeqlSetup,
     sandboxDirectory: join(data, 'sandbox'),
     webDirectory: dirname(page),
     port: PORT,

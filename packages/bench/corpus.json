@@ -13,7 +13,8 @@
     "vulnerable": "2.0.0",
     "patched": "2.0.1",
     "fix": "https://github.com/lukeed/dset/commit/2b9ec49e231107b1a83b04a1bc1a66a8d14cea1c",
-    "split": "development"
+    "split": "development",
+    "patchedStillAffectedBy": ["GHSA-23wx-cgxq-vpwx", "GHSA-f6v4-cf5j-vf3w"]
   },
   {
     "advisory": "GHSA-6956-83fg-5wc5",
@@ -21,7 +22,8 @@
     "vulnerable": "2.0.1",
     "patched": "2.0.3",
     "fix": "https://github.com/ahdinosaur/set-in/commit/6bad255961d379e4b1f5fbc52ef9dc8420816f24",
-    "split": "development"
+    "split": "development",
+    "patchedStillAffectedBy": ["GHSA-2c4m-g7rx-63q7"]
   },
   {
     "advisory": "GHSA-7qqq-gh2f-wq76",
@@ -101,7 +103,8 @@
     "vulnerable": "5.6.3",
     "patched": "5.6.4",
     "fix": "https://github.com/sveltejs/devalue/commit/87c1f3ce3759765a061cfe34843ecc4b0711ba8d",
-    "split": "development"
+    "split": "development",
+    "patchedStillAffectedBy": ["GHSA-4q55-j62x-fr9h"]
   },
   {
     "advisory": "GHSA-67mq-h2r9-rh2m",
@@ -181,7 +184,12 @@
     "vulnerable": "6.2.2",
     "patched": "6.2.3",
     "fix": "https://github.com/mozilla/node-convict/commit/3b86be087d8f14681a9c889d45da7fe3ad9cd880",
-    "split": "held-out"
+    "split": "held-out",
+    "patchedStillAffectedBy": [
+      "GHSA-4jrm-c32x-w4jf",
+      "GHSA-hf2r-9gf9-rwch",
+      "GHSA-44fc-8fm5-q62h"
+    ]
   },
   {
     "advisory": "GHSA-grjp-4jmr-mjcw",
@@ -205,7 +213,8 @@
     "vulnerable": "2.0.3",
     "patched": "2.0.4",
     "fix": "https://github.com/mickhansen/dottie.js/commit/7d3aee1c9c3c842720506e131de7e181e5c8db68",
-    "split": "held-out"
+    "split": "held-out",
+    "patchedStillAffectedBy": ["GHSA-r5mx-6wc6-7h9w"]
   },
   {
     "advisory": "GHSA-qpm2-6cq5-7pq5",
@@ -285,7 +294,8 @@
     "vulnerable": "3.9.3",
     "patched": "3.9.4",
     "fix": "https://github.com/sidorares/node-mysql2/commit/4a964a3910a4b8de008696c554ab1b492e9b4691",
-    "split": "held-out"
+    "split": "held-out",
+    "patchedStillAffectedBy": ["GHSA-pmh2-wpjm-fj45"]
   },
   {
     "advisory": "GHSA-6jcc-5g8w-32mx",

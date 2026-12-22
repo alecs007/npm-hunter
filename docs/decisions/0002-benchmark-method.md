@@ -50,12 +50,14 @@ These rules were adjusted while looking at the development pairs only, and were 
 
 A scan that fails counts as a miss on a vulnerable version, and is not counted as quiet on a patched one.
 
+Some fixes are incomplete. On 2026-12-22, six patched versions in the corpus (three development, three held-out) were still listed as vulnerable by a later prototype pollution advisory (CWE-1321) in the GitHub Advisory Database. The corpus records those advisories for each pair. A finding in such a version may be correct, so these versions count neither as quiet nor as false alarms. They are reported separately, as the number still flagged.
+
 Rates are published with 95% confidence intervals, using the Wilson score. Published results contain only the number of findings elsewhere, not their location, because one of them could be a vulnerability that nobody has reported.
 
 ## Limits
 
 - Small, readable fixes are probably easier to detect, so results may not carry over to large rewrites or bundled packages.
 - A region can contain more than the vulnerable write. A finding in it may therefore be about other code, which makes recall look slightly better than it is.
-- Some fixes are incomplete. A finding that remains in the patched version then counts against the tool, although it is correct.
+- A fix can be incomplete without an advisory saying so. A finding that remains in such a patched version still counts against the tool.
 - About 20 pairs per split give wide intervals. 14 hits out of 18 would mean 78% recall, with an interval of about 55% to 91%.
 - The stock queries, and the language model used for triage, may have been developed with some of these advisories in view.

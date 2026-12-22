@@ -17,13 +17,20 @@ const version = {
 };
 const results: BenchmarkResults = {
   engine: { codeql: '2.27.7', queryPack: '2.5.2 with npm-hunter 0.1.0' },
-  summary: { recall: null, patchedQuiet: null, precision: null, elsewhere: 0 },
+  summary: {
+    recall: null,
+    patchedQuiet: null,
+    precision: null,
+    elsewhere: 0,
+    incompleteFixes: { flagged: 0, total: 0 },
+  },
   pairs: [
     {
       package: 'dset',
       advisory: 'GHSA-q4xc-7cw8-cgfj',
       vulnerable: { ...version, version: '2.0.0', flagged: true },
       patched: { ...version, version: '2.0.1' },
+      patchedStillAffectedBy: [],
     },
   ],
   excluded: [],

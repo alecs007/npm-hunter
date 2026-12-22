@@ -22,7 +22,7 @@ import { setup } from './setup.js';
 
 const PORT = 4770;
 const USAGE = `Usage:
-  npm-hunter setup                      Install CodeQL
+  npm-hunter setup [--accept-terms]     Install CodeQL
   npm-hunter analyze <name>@<version>   Analyse one package
   npm-hunter ui                         Open the web interface
 
@@ -120,8 +120,11 @@ try {
     await analyze(args[0]);
   } else if (command === 'ui' && args.length === 0) {
     await ui();
-  } else if (command === 'setup' && args.length === 0) {
-    await setup(codeql);
+  } else if (
+    command === 'setup' &&
+    (args.length === 0 || (args.length === 1 && args[0] === '--accept-terms'))
+  ) {
+    await setup(codeql, args.length === 1);
   } else if (command === 'sandbox' && args.length === 3) {
     await reproduce(args);
   } else {

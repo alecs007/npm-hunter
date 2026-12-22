@@ -1,13 +1,36 @@
-import type { AnalysisSummary } from '@npm-hunter/core/contract';
+import type { AnalysisSummary, CodeqlStatus } from '@npm-hunter/core/contract';
 import { useEffect, useState, type SyntheticEvent } from 'react';
-import { errorMessage, listAnalyses, startAnalysis } from '../api';
+import {
+  errorMessage,
+  getCodeqlStatus,
+  listAnalyses,
+  startAnalysis,
+} from '../api';
 import { analysisLink } from '../routes';
+import { CodeqlSetup } from './codeql-setup';
 import { Button } from './ui/button';
 
 export function HomePage() {
+  const [codeql, setCodeql] = useState<CodeqlStatus>();
+  const [error, setError] = useState<string>();
+
+  useEffect(() => {
+    getCodeqlStatus().then(setCodeql, (cause: unknown) => {
+      setError(errorMessage(cause));
+    });
+  }, []);
+
   return (
     <div className="space-y-10">
-      <StartForm />
+      {error && (
+        <p role="alert" className="text-destructive text-sm">
+          {error}
+        </p>
+      )}
+      {codeql?.state === 'ready' && <StartForm />}
+      {codeql && codeql.state !== 'ready' && (
+        <CodeqlSetup status={codeql} onChange={setCodeql} />
+      )}
       <RecentAnalyses />
     </div>
   );

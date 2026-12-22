@@ -3,7 +3,10 @@ export { createCodeqlDetector, type QuerySet } from './detect/codeql.js';
 export {
   CODEQL_RELEASE,
   CODEQL_TERMS_URL,
+  CODEQL_SIZE,
+  checkPlatform,
   installCodeql,
+  loadCodeqlTerms,
 } from './detect/install-codeql.js';
 export { intakePackage } from './intake/intake-package.js';
 export { parsePackageSpec, type PackageSpec } from './intake/package-spec.js';

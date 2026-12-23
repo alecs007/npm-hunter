@@ -75,6 +75,7 @@ let store: AnalysisStore;
 let server: FastifyInstance;
 let requested: string[];
 let start: () => Promise<StartedAnalysis>;
+let retriage: Parameters<typeof createServer>[0]['retriage'];
 
 beforeEach(() => {
   directory = mkdtempSync(join(tmpdir(), 'npm-hunter-test-'));
@@ -82,6 +83,7 @@ beforeEach(() => {
   store = new AnalysisStore(join(directory, 'analyses'));
   requested = [];
   start = () => Promise.resolve({ running, finished: Promise.resolve(done) });
+  retriage = () => Promise.reject(new Error('Not used'));
   server = createServer({
     store,
     start: ({ name, version }) => {
@@ -103,6 +105,8 @@ beforeEach(() => {
       models: () => Promise.resolve([]),
       run: () => Promise.reject(new Error('Not used')),
     },
+    models: () => Promise.resolve(['model:7b']),
+    retriage: (input) => retriage(input),
     sandboxDirectory: join(directory, 'sandbox'),
     webDirectory: directory,
     port: 4770,
@@ -289,6 +293,61 @@ describe('decisions', () => {
     expect(
       (await decide('rejected', `${url}/findings/other/decision`)).statusCode,
     ).toBe(400);
+  });
+});
+
+describe('triage', () => {
+  const triageUrl = `${url}/findings/${encodeURIComponent(findingId)}/triage`;
+  const input = { model: 'model:7b', promptVersion: 'triage/v2' as const };
+  const ask = (payload: object = input) =>
+    send({ method: 'POST', url: triageUrl, payload });
+  const prepareSource = () => {
+    mkdirSync(
+      join(directory, 'sandbox', done.id, 'node_modules', '@scope', 'example'),
+      { recursive: true },
+    );
+  };
+
+  it("asks the model again and replaces the finding's triage entry", async () => {
+    store.add(done);
+    prepareSource();
+    retriage = (request) =>
+      Promise.resolve({
+        status: 'ok',
+        findingId: request.finding.id,
+        verdict: 'likely-exploitable',
+        rationale: 'Because.',
+        provenance: {
+          model: request.model,
+          modelDigest: 'abc',
+          promptVersion: request.promptVersion,
+          inputHash: 'hash',
+        },
+      });
+    const response = await ask();
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({
+      triage: [{ findingId, verdict: 'likely-exploitable' }],
+    });
+    expect(store.get(running.id)?.triage).toHaveLength(1);
+  });
+
+  it('refuses to ask before the sandbox has the real code', async () => {
+    store.add(done);
+    const response = await ask();
+    expect(response.statusCode).toBe(409);
+    expect(message(response)).toContain('Set up the sandbox');
+  });
+
+  it('refuses a finding that does not exist', async () => {
+    store.add(done);
+    prepareSource();
+    const response = await send({
+      method: 'POST',
+      url: `${url}/findings/other/triage`,
+      payload: input,
+    });
+    expect(response.statusCode).toBe(404);
   });
 });
 

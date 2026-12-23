@@ -67,6 +67,7 @@ export function AnalysisPage({ analysisId, findingId }: Props) {
         onDecide={async (decision) => {
           setAnalysis(await saveDecision(analysis.id, finding.id, decision));
         }}
+        onRetriage={setAnalysis}
         sandbox={{
           load: () => loadScript(analysis.id, finding.id),
           prepare: () => prepareSandbox(analysis.id, finding.id),

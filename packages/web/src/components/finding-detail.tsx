@@ -12,7 +12,7 @@ import { CodeSnippet } from './code-snippet';
 import { DecisionForm } from './decision-form';
 import { ReportEditor } from './report-editor';
 import { SandboxPanel, type SandboxActions } from './sandbox-panel';
-import { triageText, VerdictBadge } from './verdict-badge';
+import { TriageSection } from './triage-section';
 
 type Props = {
   analysis: Analysis;
@@ -22,6 +22,7 @@ type Props = {
   onCreateReport: () => Promise<void>;
   onSaveReport: (report: Report) => Promise<void>;
   onDeleteReport: () => Promise<void>;
+  onRetriage: (analysis: Analysis) => void;
 };
 
 export function FindingDetail({
@@ -32,6 +33,7 @@ export function FindingDetail({
   onCreateReport,
   onSaveReport,
   onDeleteReport,
+  onRetriage,
 }: Props) {
   const { sink, copies, matches } = finding;
   const triage = analysis.triage.find(
@@ -66,14 +68,12 @@ export function FindingDetail({
       </header>
 
       <Section title="What the model thinks">
-        <VerdictBadge triage={triage} />
-        {triage && <p className="mt-2 text-sm">{triageText(triage)}</p>}
-        {triage?.status === 'ok' && (
-          <p className="text-muted-foreground mt-2 text-xs">
-            {triage.provenance.model} · prompt {triage.provenance.promptVersion}{' '}
-            · can be wrong, so check the path below
-          </p>
-        )}
+        <TriageSection
+          analysisId={analysis.id}
+          findingId={finding.id}
+          triage={triage}
+          onRetriage={onRetriage}
+        />
       </Section>
 
       {matches.map((match, index) => (

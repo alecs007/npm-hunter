@@ -15,6 +15,7 @@ import {
   type DecisionInput,
   type QuerySet,
   type Report,
+  type RetriageInput,
   type SandboxResult,
   type TriageBenchmarkInput,
   type TriageBenchmarkStatus,
@@ -132,6 +133,19 @@ export function runScript(
 ): Promise<SandboxResult> {
   const path = `${findingPath(analysisId, findingId)}/sandbox/run`;
   return request(sandboxResultSchema, path, sendJson('POST', { script }));
+}
+
+export function getModels(): Promise<string[]> {
+  return request(z.array(z.string()), '/models');
+}
+
+export function retriageFinding(
+  analysisId: string,
+  findingId: string,
+  input: RetriageInput,
+): Promise<Analysis> {
+  const path = `${findingPath(analysisId, findingId)}/triage`;
+  return request(analysisSchema, path, sendJson('POST', input));
 }
 
 export function getCodeqlStatus(): Promise<CodeqlStatus> {

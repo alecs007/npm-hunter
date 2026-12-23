@@ -43,6 +43,8 @@ beforeEach(() => {
       models: () => Promise.resolve([]),
       run: () => Promise.reject(new Error('Not used')),
     },
+    models: () => Promise.resolve([]),
+    retriage: () => Promise.reject(new Error('Not used')),
     sandboxDirectory: join(directory, 'sandbox'),
     webDirectory: directory,
     port: 4770,

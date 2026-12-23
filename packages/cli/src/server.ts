@@ -13,13 +13,19 @@ import {
   isReproduced,
   newAnalysisSchema,
   reportSchema,
+  retriageInputSchema,
   scriptInputSchema,
   type Analysis,
   type AnalysisSummary,
+  type Finding,
+  type PromptVersion,
   type Report,
+  type Triage,
 } from '@npm-hunter/core/contract';
+import { rankFindings } from '@npm-hunter/core';
 import fastify, { type FastifyInstance } from 'fastify';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { z } from 'zod';
 import { registerBenchmarkRoutes, type Benchmark } from './benchmark-routes.js';
 import { CodeqlLock } from './codeql-lock.js';
@@ -37,6 +43,16 @@ type Options = {
   codeqlSetup: CodeqlSetup;
   benchmark: Benchmark;
   triageBenchmark: TriageBenchmark;
+  /** The local models Ollama serves now, for picking one on a finding. */
+  models: () => Promise<string[]>;
+  /** Re-asks the model about one finding, from the package the sandbox installed. */
+  retriage: (input: {
+    finding: Finding;
+    packageName: string;
+    source: string;
+    model: string;
+    promptVersion: PromptVersion;
+  }) => Promise<Triage>;
   sandboxDirectory: string;
   webDirectory: string;
   port: number;
@@ -57,6 +73,8 @@ export function createServer({
   codeqlSetup,
   benchmark,
   triageBenchmark,
+  models,
+  retriage,
   sandboxDirectory,
   webDirectory,
   port,
@@ -111,6 +129,8 @@ export function createServer({
   registerSetupRoutes(server, codeqlSetup, lock);
   registerBenchmarkRoutes(server, benchmark, lock);
   registerTriageBenchmarkRoutes(server, triageBenchmark, lock);
+
+  server.get('/api/models', () => models());
 
   server.get('/api/analyses', (): AnalysisSummary[] => {
     const { analyses, unreadable } = store.list();
@@ -230,6 +250,46 @@ export function createServer({
       return runAndSave(store, params.id, path, params.findingId);
     });
   });
+
+  server.post<FindingRoute>(
+    '/api/analyses/:id/findings/:findingId/triage',
+    async ({ params: { id, findingId }, body }) => {
+      const analysis = find(id);
+      const finding = analysis.findings.find(({ id }) => id === findingId);
+      if (!finding) throw new RequestError(404, 'This finding does not exist');
+      const source = join(
+        sandboxDirectory,
+        analysis.id,
+        'node_modules',
+        analysis.package.name,
+      );
+      if (!existsSync(source)) {
+        throw new RequestError(
+          409,
+          'Set up the sandbox below first, so the model can read the real code',
+        );
+      }
+      const { model, promptVersion } = retriageInputSchema.parse(body);
+      const verdict = await retriage({
+        finding,
+        packageName: analysis.package.name,
+        source,
+        model,
+        promptVersion,
+      });
+      const triage = [
+        ...analysis.triage.filter((other) => other.findingId !== findingId),
+        verdict,
+      ];
+      const updated = {
+        ...analysis,
+        triage,
+        findings: rankFindings(analysis.findings, triage),
+      };
+      store.update(updated);
+      return updated;
+    },
+  );
 
   const reportUrl = '/api/analyses/:id/findings/:findingId/report';
 

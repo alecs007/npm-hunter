@@ -34,3 +34,10 @@ export const triageSchema = z.discriminatedUnion('status', [
   }),
 ]);
 export type Triage = z.infer<typeof triageSchema>;
+
+/** Asks the model about one existing finding again, with a chosen model and prompt. */
+export const retriageInputSchema = z.strictObject({
+  model: z.string().min(1).max(200),
+  promptVersion: promptVersionSchema,
+});
+export type RetriageInput = z.infer<typeof retriageInputSchema>;

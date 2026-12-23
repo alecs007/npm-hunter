@@ -22,6 +22,7 @@ function render(name: string, change: Partial<Analysis> = {}) {
       onCreateReport={() => Promise.resolve()}
       onSaveReport={() => Promise.resolve()}
       onDeleteReport={() => Promise.resolve()}
+      onRetriage={() => undefined}
     />,
   );
 }

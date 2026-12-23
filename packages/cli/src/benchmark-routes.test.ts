@@ -92,6 +92,8 @@ beforeEach(() => {
       models: () => Promise.resolve(['model:7b']),
       run: (input, onLine) => triageRun(input, onLine),
     },
+    models: () => Promise.resolve([]),
+    retriage: () => Promise.reject(new Error('Not used')),
     sandboxDirectory: join(directory, 'sandbox'),
     webDirectory: directory,
     port: 4770,

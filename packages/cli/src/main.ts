@@ -111,6 +111,22 @@ async function ui(): Promise<void> {
       run: (input, onLine) =>
         evaluateTriage({ split: 'development', ...input }, onLine),
     },
+    models: () => listOllamaModels(),
+    retriage: ({ finding, packageName, source, model, promptVersion }) =>
+      triageFindings([finding], {
+        model: createOllamaModel(model),
+        source,
+        packageName,
+        cacheDirectory: join(data, 'triage-cache'),
+        promptVersion,
+      }).then(([result]) => {
+        if (!result) {
+          throw new Error(
+            `Ollama does not serve ${model}. Start it with "ollama serve", then run "ollama pull ${model}"`,
+          );
+        }
+        return result;
+      }),
     sandboxDirectory: join(data, 'sandbox'),
     webDirectory: dirname(page),
     port: PORT,

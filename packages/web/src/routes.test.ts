@@ -3,6 +3,7 @@ import {
   analysisLink,
   benchmarkLink,
   findingLink,
+  guideLink,
   homeLink,
   parseRoute,
 } from './routes';
@@ -13,6 +14,7 @@ const findingId = 'dist/a b%.js:1:2:3:4';
 it('reads back the links it creates', () => {
   expect(parseRoute(homeLink)).toEqual({ page: 'home' });
   expect(parseRoute(benchmarkLink)).toEqual({ page: 'benchmark' });
+  expect(parseRoute(guideLink)).toEqual({ page: 'guide' });
   expect(parseRoute(analysisLink(analysisId))).toEqual({
     page: 'analysis',
     analysisId,

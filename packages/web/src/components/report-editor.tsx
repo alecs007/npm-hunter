@@ -1,6 +1,9 @@
 import type { Report } from '@npm-hunter/core/contract';
+import { CircleCheck, Mail } from 'lucide-react';
 import { useState } from 'react';
 import { errorMessage } from '../api';
+import { cn } from 'cn';
+import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
 
@@ -37,7 +40,9 @@ export function ReportEditor({ report, onCreate, onSave, onDelete }: Props) {
   return (
     <div className="space-y-4">
       <p className="text-muted-foreground text-sm">
-        The report stays on this computer. npm-hunter never sends it.
+        The report stays on this computer. npm-hunter never sends it: you
+        complete it, then send it yourself through the maintainer&apos;s own
+        private channel (a security policy, a private advisory, or email).
       </p>
       {report ? (
         <ReportForm
@@ -86,15 +91,33 @@ function ReportForm({ report, busy, onSave, onCopy, onDelete }: FormProps) {
   const change = (part: Partial<Report>) => {
     setEdited({ ...edited, ...part });
   };
+  const todoCount = (edited.title + '\n' + edited.markdown).match(
+    /\bTODO\b/g,
+  )?.length;
+  const doneCount = edited.checklist.filter((item) => item.done).length;
+  const ready = !todoCount && doneCount === edited.checklist.length;
 
   return (
     <form
-      className="space-y-4"
+      className="space-y-5"
       onSubmit={(event) => {
         event.preventDefault();
         void onSave(edited);
       }}
     >
+      <div className="bg-muted/40 flex flex-wrap items-center gap-3 rounded-lg border p-3 text-sm">
+        <Badge variant={ready ? 'secondary' : 'outline'}>
+          {STATUS[edited.status]}
+        </Badge>
+        <span className="text-muted-foreground">
+          {todoCount
+            ? `${todoCount.toString()} TODO left to fill in`
+            : 'No TODOs left'}
+          {' · '}
+          {doneCount} of {edited.checklist.length} checklist items done
+        </span>
+      </div>
+
       <label className="block space-y-1 text-sm">
         <span className="text-muted-foreground">Title</span>
         <input
@@ -112,6 +135,7 @@ function ReportForm({ report, busy, onSave, onCopy, onDelete }: FormProps) {
         </span>
         <Textarea
           className="font-mono"
+          rows={14}
           value={edited.markdown}
           onChange={(event) => {
             change({ markdown: event.target.value });
@@ -121,7 +145,13 @@ function ReportForm({ report, busy, onSave, onCopy, onDelete }: FormProps) {
       <fieldset className="space-y-2 text-sm">
         <legend className="text-muted-foreground mb-2">Before you send</legend>
         {edited.checklist.map((item, index) => (
-          <label key={index} className="flex items-start gap-2">
+          <label
+            key={index}
+            className={cn(
+              'flex items-start gap-2 rounded-md px-1 py-0.5 transition-colors',
+              item.done && 'text-muted-foreground',
+            )}
+          >
             <input
               type="checkbox"
               className="mt-1"
@@ -135,7 +165,11 @@ function ReportForm({ report, busy, onSave, onCopy, onDelete }: FormProps) {
                 });
               }}
             />
-            <span className="min-w-0 break-words">{item.label}</span>
+            <span
+              className={cn('min-w-0 break-words', item.done && 'line-through')}
+            >
+              {item.label}
+            </span>
           </label>
         ))}
       </fieldset>
@@ -157,7 +191,7 @@ function ReportForm({ report, busy, onSave, onCopy, onDelete }: FormProps) {
           </select>
         </label>
         <Button type="submit" disabled={busy}>
-          Save
+          <CircleCheck aria-hidden /> Save
         </Button>
         <Button
           type="button"
@@ -171,7 +205,20 @@ function ReportForm({ report, busy, onSave, onCopy, onDelete }: FormProps) {
           type="button"
           variant="outline"
           disabled={busy}
+          onClick={() => {
+            const subject = encodeURIComponent(edited.title);
+            const body = encodeURIComponent(edited.markdown);
+            window.open(`mailto:?subject=${subject}&body=${body}`, '_blank');
+          }}
+        >
+          <Mail aria-hidden /> Open in mail
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={busy}
           onClick={onDelete}
+          className="ml-auto"
         >
           Delete
         </Button>

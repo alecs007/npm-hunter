@@ -6,8 +6,10 @@ import {
   listAnalyses,
   startAnalysis,
 } from '../api';
-import { analysisLink } from '../routes';
+import { analysisLink, guideLink } from '../routes';
 import { CodeqlSetup } from './codeql-setup';
+import { Pipeline } from './pipeline';
+import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 
 export function HomePage() {
@@ -21,7 +23,19 @@ export function HomePage() {
   }, []);
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-12">
+      <section className="space-y-3">
+        <h1 className="text-3xl font-semibold tracking-tight text-balance">
+          Find prototype pollution in an npm package, and report it privately
+        </h1>
+        <p className="text-muted-foreground max-w-2xl">
+          Give npm-hunter one package. It points to code that may let outside
+          input change every object in a program. You check each case yourself.{' '}
+          <a href={guideLink} className="underline underline-offset-4">
+            See how it works
+          </a>
+        </p>
+      </section>
       {error && (
         <p role="alert" className="text-destructive text-sm">
           {error}
@@ -32,6 +46,10 @@ export function HomePage() {
         <CodeqlSetup status={codeql} onChange={setCodeql} />
       )}
       <RecentAnalyses />
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">From a name to a report</h2>
+        <Pipeline />
+      </section>
     </div>
   );
 }
@@ -55,10 +73,11 @@ function StartForm() {
   };
 
   return (
-    <form onSubmit={(event) => void submit(event)}>
-      <h1 className="text-2xl font-semibold tracking-tight">
-        Analyse a package
-      </h1>
+    <form
+      onSubmit={(event) => void submit(event)}
+      className="bg-card rounded-xl border p-5 shadow-xs"
+    >
+      <h2 className="text-lg font-semibold">Analyse a package</h2>
       <label
         htmlFor="package"
         className="text-muted-foreground mt-1 block text-sm"
@@ -103,29 +122,39 @@ function RecentAnalyses() {
 
   return (
     <section>
-      <h2 className="mb-3 text-sm font-medium">Earlier analyses</h2>
+      <h2 className="mb-3 text-lg font-semibold">Earlier analyses</h2>
       {error && (
         <p role="alert" className="text-destructive text-sm">
           {error}
         </p>
       )}
       {analyses?.length === 0 && (
-        <p className="text-muted-foreground text-sm">None yet.</p>
+        <p className="text-muted-foreground rounded-xl border border-dashed p-5 text-sm">
+          None yet. Enter a package above to start.
+        </p>
       )}
       {analyses && analyses.length > 0 && (
-        <ul className="divide-y rounded-lg border">
+        <ul className="bg-card divide-y overflow-hidden rounded-xl border">
           {analyses.map((analysis) => (
             <li key={analysis.id}>
               <a
                 href={analysisLink(analysis.id)}
-                className="hover:bg-muted/50 flex flex-wrap items-baseline gap-x-4 px-4 py-3 text-sm"
+                className="hover:bg-muted/60 flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-sm transition-colors"
               >
                 <span className="font-medium break-all">
                   {analysis.name}@{analysis.version}
                 </span>
-                <span className="text-muted-foreground">
+                <Badge
+                  variant={
+                    analysis.status === 'failed'
+                      ? 'destructive'
+                      : analysis.findingCount > 0
+                        ? 'secondary'
+                        : 'outline'
+                  }
+                >
                   {outcome(analysis)}
-                </span>
+                </Badge>
                 <time
                   dateTime={analysis.startedAt}
                   className="text-muted-foreground ml-auto text-xs"

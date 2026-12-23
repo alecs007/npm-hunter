@@ -14,7 +14,7 @@ type Props = {
 export function FindingCard({ analysisId, finding, triage, decision }: Props) {
   const { sink, matches, copies } = finding;
   return (
-    <article className="bg-card rounded-lg border">
+    <article className="bg-card hover:border-ring/60 rounded-lg border transition-colors">
       <div className="flex flex-wrap items-center gap-2 px-4 pt-3">
         <h3 className="mr-auto font-mono text-sm font-medium break-all">
           <a

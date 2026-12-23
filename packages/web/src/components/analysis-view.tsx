@@ -59,7 +59,7 @@ function Result({ analysis }: { analysis: Analysis }) {
           the package is safe.
         </p>
       )}
-      <ul className="space-y-4">
+      <ul className="space-y-3">
         {findings.map((finding) => (
           <li key={finding.id}>
             <FindingCard

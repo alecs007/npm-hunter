@@ -3,10 +3,12 @@ import { useSyncExternalStore } from 'react';
 export type Route =
   | { page: 'home' }
   | { page: 'benchmark' }
+  | { page: 'guide' }
   | { page: 'analysis'; analysisId: string; findingId: string | undefined };
 
 export const homeLink = '#/';
 export const benchmarkLink = '#/benchmark';
+export const guideLink = '#/how-it-works';
 
 export function analysisLink(analysisId: string): string {
   return `#/analyses/${encodeURIComponent(analysisId)}`;
@@ -19,6 +21,7 @@ export function findingLink(analysisId: string, findingId: string): string {
 /** Reads the route from the part of the URL after `#`. Unknown addresses lead home. */
 export function parseRoute(hash: string): Route {
   if (hash === benchmarkLink) return { page: 'benchmark' };
+  if (hash === guideLink) return { page: 'guide' };
   const match = /^#\/analyses\/([^/]+)(?:\/findings\/([^/]+))?$/.exec(hash);
   try {
     if (match?.[1] !== undefined) {

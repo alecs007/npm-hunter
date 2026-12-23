@@ -33,6 +33,27 @@ CI runs the benchmark with npm-hunter's queries on every change, and fails when 
 
 The [queries' README](../core/queries/README.md) explains the changes. The queries were tuned on these pairs, so the numbers above overstate how well they generalise. The held-out pairs give the honest figure.
 
+## Results on the held-out pairs
+
+`pnpm bench held-out` scored the 27 held-out pairs once, on 2026-12-23, after the queries and prompts were frozen. It refuses to run again, so that nothing is tuned on them. 17 pairs are scored. The same rules as above leave out 10: six fixes change no code that writes a dynamic key, and four change more than 500 lines.
+
+| Queries                                                     | Recall                | Patched quiet          | Precision on these pairs | Elsewhere |
+| ----------------------------------------------------------- | --------------------- | ---------------------- | ------------------------ | --------- |
+| GitHub stock 2.5.2 ([results](results/held-out-stock.json)) | 6 of 17 (35%, 17–59%) | 11 of 14 (79%, 52–92%) | 6 of 9 (67%, 35–88%)     | 6         |
+| npm-hunter 0.1.0 ([results](results/held-out-custom.json))  | 6 of 17 (35%, 17–59%) | 11 of 14 (79%, 52–92%) | 6 of 9 (67%, 35–88%)     | 6         |
+
+Both query sets flag exactly the same versions of every held-out pair. The patterns that npm-hunter's queries add, which raised recall from 1 to 5 of 16 on the development pairs, changed no result here. They did not generalise to these packages, and cost nothing on them.
+
+qwen2.5-coder:7b with prompt v2 then judged the findings of npm-hunter's queries ([results](results/triage-held-out-qwen2.5-coder-7b-v2.json)). Neither was chosen with these findings, so this is the fair measure of triage:
+
+|                   | Likely exploitable | Uncertain | Likely safe | Failed |
+| ----------------- | ------------------ | --------- | ----------- | ------ |
+| Real bugs (21)    | 17                 | 4         | 0           | 0      |
+| False alarms (13) | 3                  | 2         | 7           | 1      |
+| Unchecked (6)     | 6                  | 0         | 0           | 0      |
+
+The model called no real bug likely safe, and more than half of the false alarms likely safe. A reviewer who leaves likely safe findings for last would put off 7 of the 13 false alarms without putting off a real bug. Two limits apply: 22 of these 34 labelled findings come from one package, scim-patch, so they are far from independent; and in each of the 7 versions with a real bug, CodeQL already listed one first, so ranking did not shorten the review.
+
 ## Triage evaluation
 
 `pnpm bench triage [model ...] [v1|v2 ...]` asks each local model, served by Ollama, with each version of the prompt, about the findings that the last `pnpm bench` saved, and prints a row for each. It needs no new scan, and takes seconds once a model has answered once. Without arguments it scores the default model and prompt. The Benchmark page of the web interface shows the same table, and runs one model and prompt at a time. Each finding is labelled by where it lies:

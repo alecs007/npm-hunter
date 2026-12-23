@@ -1,2 +1,2 @@
-export { readResults, resultsPath, runDevelopment } from './development.js';
+export { readResults, resultsPath, runSplit } from './splits.js';
 export { evaluateTriage, readTriageResults } from './triage-eval.js';

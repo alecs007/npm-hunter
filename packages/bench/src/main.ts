@@ -11,10 +11,10 @@ import {
   type Split,
   type TriageResults,
 } from '@npm-hunter/core/contract';
-import { existsSync } from 'node:fs';
 import { formatSummary } from './run-benchmark.js';
 import { resultsPath, runSplit } from './splits.js';
 import {
+  assertHeldOutUnscored,
   describeModel,
   evaluateTriage,
   formatTriageComparison,
@@ -75,24 +75,15 @@ function triageTask(args: string[]): (() => Promise<void>) | undefined {
 
 /**
  * Scores the held-out pairs: both query sets, then the default model and prompt on
- * their findings. It refuses once the triage, which comes last, has been saved, so
- * that nothing is tuned on these pairs. An interrupted run can start again.
+ * their findings. It refuses once any triage of them, which comes last, has been
+ * saved, so that nothing is tuned on these pairs. An interrupted run can start again.
  */
 async function heldOut(): Promise<void> {
-  const last = {
-    split: 'held-out',
-    model: DEFAULT_TRIAGE_MODEL,
-    promptVersion: DEFAULT_PROMPT_VERSION,
-  } as const;
-  if (existsSync(triageResultsPath(last))) {
-    throw new Error(
-      `The held-out pairs were scored already, in ${triageResultsPath(last)}. They are scored once, so that nothing is tuned on them.`,
-    );
-  }
+  await assertHeldOutUnscored();
   await describeModel(DEFAULT_TRIAGE_MODEL);
   await run('held-out', 'stock');
   await run('held-out', 'custom');
-  await triage('held-out', [last.model], [last.promptVersion]);
+  await triage('held-out', [DEFAULT_TRIAGE_MODEL], [DEFAULT_PROMPT_VERSION]);
 }
 
 const [input = 'custom', ...rest] = process.argv.slice(2);

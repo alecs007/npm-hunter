@@ -171,6 +171,24 @@ function formatVersion(name: string, found: JudgedFinding[]): string {
   ].join('');
 }
 
+/**
+ * Throws when a triage of the held-out pairs was saved, with any model or prompt,
+ * so that changing a default cannot lead to scoring them again.
+ */
+export async function assertHeldOutUnscored(): Promise<void> {
+  const [scored] = await readTriageResults('held-out');
+  if (scored) {
+    const path = triageResultsPath({
+      split: 'held-out',
+      model: scored.model.name,
+      promptVersion: scored.promptVersion,
+    });
+    throw new Error(
+      `The held-out pairs were scored already, in ${path}. They are scored once, so that nothing is tuned on them.`,
+    );
+  }
+}
+
 /** One row for each run. All runs score the same findings, so their rows compare. */
 export function formatTriageComparison(runs: TriageResults[]): string {
   const [first] = runs;

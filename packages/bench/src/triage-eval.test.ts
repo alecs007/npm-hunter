@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { TriageResults } from '@npm-hunter/core/contract';
-import { formatTriageComparison } from './triage-eval.js';
+import {
+  assertHeldOutUnscored,
+  formatTriageComparison,
+} from './triage-eval.js';
 import { summarizeTriage } from './triage-score.js';
 
 const run = (name: string, outcome: 'likely-safe' | 'failed') => ({
@@ -26,5 +29,11 @@ describe('formatTriageComparison', () => {
     expect(lines[0]).toContain('Real bugs (1)');
     expect(lines[2]).toMatch(/^a:7b, triage\/v2 +0\/0\/1 +0\/0\/0/);
     expect(lines[3]).toMatch(/^b:8b, triage\/v2 +0\/0\/0 \+1 failed/);
+  });
+});
+
+describe('assertHeldOutUnscored', () => {
+  it('refuses because the committed results include a held-out triage', async () => {
+    await expect(assertHeldOutUnscored()).rejects.toThrow('scored already');
   });
 });

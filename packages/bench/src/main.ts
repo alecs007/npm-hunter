@@ -8,10 +8,10 @@ import {
   querySetSchema,
   type PromptVersion,
   type QuerySet,
+  type Split,
   type TriageResults,
 } from '@npm-hunter/core/contract';
 import { existsSync } from 'node:fs';
-import type { Split } from './corpus.js';
 import { formatSummary } from './run-benchmark.js';
 import { resultsPath, runSplit } from './splits.js';
 import {

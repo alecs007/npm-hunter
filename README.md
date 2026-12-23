@@ -37,6 +37,21 @@ ollama pull qwen2.5-coder:7b    # once, about 4.7 GB
 
 Without Ollama, findings show as not triaged. The model sees the code along each finding's path without its comments and without the package's name. The model and prompt were chosen by comparing them on the benchmark's findings, as the [benchmark's README](packages/bench/README.md#triage-evaluation) describes.
 
+## Results
+
+npm-hunter is measured on 45 pairs of a vulnerable package version and the version that fixed it, taken from GitHub's advisories for prototype pollution. The queries and prompts were developed on 18 of them. The other 27 were held out and scored once, at the end, after everything was frozen. The [benchmark's README](packages/bench/README.md) has every number and the method.
+
+On the 17 held-out pairs that can be scored automatically:
+
+- **Detection.** npm-hunter's queries found 6 of 17 known bugs (35%, 95% interval 17–59%), and kept 11 of 14 fixed versions quiet. GitHub's stock queries flagged exactly the same versions. The patterns that npm-hunter adds raised recall from 1 to 5 of 16 on the development pairs, but changed no held-out result.
+- **Triage.** The local model called none of 21 findings of real bugs likely safe, and 7 of 13 false alarms likely safe. A reviewer can leave those for last without putting off a real bug. 22 of these findings come from one package, so the sample is small.
+
+Limits:
+
+- npm-hunter shows only what CodeQL flags, and CodeQL misses most of the known bugs above.
+- Published code is often bundled or minified. npm-hunter warns about it, but does not recover the source.
+- It looks for prototype pollution only, in one package at a time.
+
 ## Status
 
 npm-hunter is in development and has no release yet. The [decisions](docs/decisions) explain how detection was chosen and how it is measured.

@@ -80,11 +80,15 @@ beforeEach(() => {
       install: () => Promise.resolve(),
     },
     benchmark: {
-      read: (queries) => Promise.resolve(saved[queries] ?? null),
+      read: (split, queries) =>
+        Promise.resolve(
+          split === 'development' ? (saved[queries] ?? null) : null,
+        ),
       run: (queries, onLine) => run(queries, onLine),
     },
     triageBenchmark: {
-      read: () => Promise.resolve([triageResults]),
+      read: (split) =>
+        Promise.resolve(split === 'development' ? [triageResults] : []),
       models: () => Promise.resolve(['model:7b']),
       run: (input, onLine) => triageRun(input, onLine),
     },
@@ -133,6 +137,7 @@ describe('benchmark', () => {
   it('returns the saved results of both query sets', async () => {
     expect(await status()).toEqual({
       saved: { stock: null, custom: results },
+      heldOut: { stock: null, custom: null },
       run: null,
     });
   });
@@ -188,6 +193,7 @@ describe('triage benchmark', () => {
   it('returns the saved runs and the models that Ollama serves', async () => {
     expect(await triageStatus()).toEqual({
       saved: [triageResults],
+      heldOut: [],
       models: ['model:7b'],
       run: null,
     });

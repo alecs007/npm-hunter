@@ -44,6 +44,7 @@ describe('BenchmarkView', () => {
   it('compares the scores of both query sets', () => {
     const html = render({
       saved: { stock: results(false), custom: results(true) },
+      heldOut: { stock: null, custom: null },
       run: null,
     });
     expect(html).toContain('0 of 1 (0%)');
@@ -60,6 +61,7 @@ describe('BenchmarkView', () => {
   it('shows a run in progress and allows no second one', () => {
     const html = render({
       saved: { stock: null, custom: null },
+      heldOut: { stock: null, custom: null },
       run: {
         queries: 'custom',
         state: 'running',
@@ -76,8 +78,20 @@ describe('BenchmarkView', () => {
   it('explains a failed run', () => {
     const html = render({
       saved: { stock: null, custom: null },
+      heldOut: { stock: null, custom: null },
       run: { queries: 'stock', state: 'failed', lines: [], error: 'Boom' },
     });
     expect(html).toContain('The run failed: Boom');
+  });
+
+  it('shows the held-out scores without a way to run them again', () => {
+    const html = render({
+      saved: { stock: null, custom: null },
+      heldOut: { stock: results(true), custom: results(true) },
+      run: null,
+    });
+    expect(html).toContain('Held-out pairs');
+    expect(html).toContain('1 of 1 (100%)');
+    expect(html.match(/>Run</g)).toHaveLength(2);
   });
 });

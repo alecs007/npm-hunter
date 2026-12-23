@@ -35,7 +35,7 @@ The [queries' README](../core/queries/README.md) explains the changes. The queri
 
 ## Results on the held-out pairs
 
-`pnpm bench held-out` scored the 27 held-out pairs once, on 2026-12-23, after the queries and prompts were frozen. It refuses to run again, so that nothing is tuned on them. 17 pairs are scored. The same rules as above leave out 10: six fixes change no code that writes a dynamic key, and four change more than 500 lines.
+`pnpm bench held-out` scored the 27 held-out pairs once, on 2026-12-23, after the queries and prompts were frozen. It refuses to run again, so that nothing is tuned on them. The Benchmark page of the web interface shows these results apart from the development ones. 17 pairs are scored. The same rules as above leave out 10: six fixes change no code that writes a dynamic key, and four change more than 500 lines.
 
 | Queries                                                     | Recall                | Patched quiet          | Precision on these pairs | Elsewhere |
 | ----------------------------------------------------------- | --------------------- | ---------------------- | ------------------------ | --------- |

@@ -1,5 +1,6 @@
 import {
   triageBenchmarkInputSchema,
+  type Split,
   type TriageBenchmarkStatus,
   type TriageResults,
 } from '@npm-hunter/core/contract';
@@ -7,7 +8,7 @@ import type { FastifyInstance } from 'fastify';
 import type { CodeqlLock } from './codeql-lock.js';
 
 export type TriageBenchmark = {
-  read: () => Promise<TriageResults[]>;
+  read: (split: Split) => Promise<TriageResults[]>;
   /** The models that Ollama serves now. */
   models: () => Promise<string[]>;
   run: (
@@ -29,7 +30,8 @@ export function registerTriageBenchmarkRoutes(
   let run: TriageBenchmarkStatus['run'] = null;
 
   const status = async (): Promise<TriageBenchmarkStatus> => ({
-    saved: await benchmark.read(),
+    saved: await benchmark.read('development'),
+    heldOut: await benchmark.read('held-out'),
     models: await benchmark.models(),
     run,
   });

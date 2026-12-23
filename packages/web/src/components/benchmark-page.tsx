@@ -5,7 +5,7 @@ import type {
   Rate,
   VersionScore,
 } from '@npm-hunter/core/contract';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { errorMessage, getBenchmark, runBenchmark } from '../api';
 import { TriageBenchmark } from './triage-benchmark';
 import { Button } from './ui/button';
@@ -70,7 +70,7 @@ type Props = {
 };
 
 export function BenchmarkView({ status, onRun }: Props) {
-  const { saved, run } = status;
+  const { saved, heldOut, run } = status;
   const running = run?.state === 'running';
   return (
     <div className="space-y-8">
@@ -85,54 +85,21 @@ export function BenchmarkView({ status, onRun }: Props) {
       </section>
 
       <section className="space-y-3">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="text-muted-foreground text-left">
-              <tr>
-                <th className="py-2 pr-4 font-normal">Queries</th>
-                <th className="py-2 pr-4 font-normal">Bugs found</th>
-                <th className="py-2 pr-4 font-normal">Fixed versions quiet</th>
-                <th className="py-2 pr-4 font-normal">Precision</th>
-                <th className="py-2 pr-4 font-normal">Elsewhere</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody className="divide-y border-t">
-              {QUERY_SETS.map(({ queries, label }) => {
-                const summary = saved[queries]?.summary;
-                return (
-                  <tr key={queries}>
-                    <th className="py-2 pr-4 text-left font-medium">{label}</th>
-                    <td className="py-2 pr-4">
-                      <RateCell rate={summary?.recall} />
-                    </td>
-                    <td className="py-2 pr-4">
-                      <RateCell rate={summary?.patchedQuiet} />
-                    </td>
-                    <td className="py-2 pr-4">
-                      <RateCell rate={summary?.precision} />
-                    </td>
-                    <td className="py-2 pr-4">
-                      {summary?.elsewhere.toString() ?? '–'}
-                    </td>
-                    <td className="py-2 text-right">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={running}
-                        onClick={() => {
-                          onRun(queries);
-                        }}
-                      >
-                        {saved[queries] ? 'Run again' : 'Run'}
-                      </Button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <SummaryTable
+          results={saved}
+          action={(queries) => (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={running}
+              onClick={() => {
+                onRun(queries);
+              }}
+            >
+              {saved[queries] ? 'Run again' : 'Run'}
+            </Button>
+          )}
+        />
         <p className="text-muted-foreground text-xs">
           A run takes about 10 minutes, and analyses wait until it finishes.
           Ranges are 95% confidence intervals. Elsewhere counts findings outside
@@ -144,7 +111,76 @@ export function BenchmarkView({ status, onRun }: Props) {
 
       {run && <RunProgress run={run} />}
 
-      <PairTable stock={saved.stock} custom={saved.custom} />
+      <PairTable title="Pairs" stock={saved.stock} custom={saved.custom} />
+
+      {(heldOut.stock ?? heldOut.custom) && (
+        <section className="space-y-3">
+          <h2 className="text-xl font-semibold tracking-tight">
+            Held-out pairs
+          </h2>
+          <p className="text-muted-foreground text-sm">
+            Pairs that nothing was tuned on, scored once with pnpm bench
+            held-out after the queries and prompts were frozen. These scores are
+            the fair measure of how npm-hunter does on new packages.
+          </p>
+          <SummaryTable results={heldOut} />
+          <PairTable
+            title="Held-out pairs, one by one"
+            stock={heldOut.stock}
+            custom={heldOut.custom}
+          />
+        </section>
+      )}
+    </div>
+  );
+}
+
+function SummaryTable({
+  results,
+  action,
+}: {
+  results: BenchmarkStatus['saved'];
+  action?: (queries: QuerySet) => ReactNode;
+}) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead className="text-muted-foreground text-left">
+          <tr>
+            <th className="py-2 pr-4 font-normal">Queries</th>
+            <th className="py-2 pr-4 font-normal">Bugs found</th>
+            <th className="py-2 pr-4 font-normal">Fixed versions quiet</th>
+            <th className="py-2 pr-4 font-normal">Precision</th>
+            <th className="py-2 pr-4 font-normal">Elsewhere</th>
+            {action && <th />}
+          </tr>
+        </thead>
+        <tbody className="divide-y border-t">
+          {QUERY_SETS.map(({ queries, label }) => {
+            const summary = results[queries]?.summary;
+            return (
+              <tr key={queries}>
+                <th className="py-2 pr-4 text-left font-medium">{label}</th>
+                <td className="py-2 pr-4">
+                  <RateCell rate={summary?.recall} />
+                </td>
+                <td className="py-2 pr-4">
+                  <RateCell rate={summary?.patchedQuiet} />
+                </td>
+                <td className="py-2 pr-4">
+                  <RateCell rate={summary?.precision} />
+                </td>
+                <td className="py-2 pr-4">
+                  {summary?.elsewhere.toString() ?? '–'}
+                </td>
+                {action && (
+                  <td className="py-2 text-right">{action(queries)}</td>
+                )}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -190,9 +226,11 @@ function RunProgress({ run }: { run: NonNullable<BenchmarkStatus['run']> }) {
 }
 
 function PairTable({
+  title,
   stock,
   custom,
 }: {
+  title: string;
   stock: BenchmarkResults | null;
   custom: BenchmarkResults | null;
 }) {
@@ -209,7 +247,7 @@ function PairTable({
     results?.pairs.find((pair) => pair.package === name);
   return (
     <section className="space-y-3">
-      <h2 className="text-sm font-medium">Pairs</h2>
+      <h2 className="text-sm font-medium">{title}</h2>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="text-muted-foreground text-left">

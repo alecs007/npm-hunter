@@ -7,10 +7,11 @@ import {
   benchmarkResultsSchema,
   type BenchmarkResults,
   type QuerySet,
+  type Split,
 } from '@npm-hunter/core/contract';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { corpusSchema, type Pair, type Split } from './corpus.js';
+import { corpusSchema, type Pair } from './corpus.js';
 import { fetchPair } from './fetch-pair.js';
 import { runBenchmark } from './run-benchmark.js';
 

@@ -37,6 +37,7 @@ describe('TriageBenchmarkView', () => {
   it('shows each saved run and offers the models that Ollama serves', () => {
     const html = render({
       saved: [results],
+      heldOut: [],
       models: ['model:7b', 'other:4b'],
       run: null,
     });
@@ -49,7 +50,7 @@ describe('TriageBenchmarkView', () => {
   });
 
   it('says how to start Ollama when it serves no model', () => {
-    const html = render({ saved: [], models: [], run: null });
+    const html = render({ saved: [], heldOut: [], models: [], run: null });
     expect(html).toContain('Ollama is not running');
     expect(html).not.toContain('<select');
   });
@@ -57,6 +58,7 @@ describe('TriageBenchmarkView', () => {
   it('shows the progress of a run and blocks another', () => {
     const html = render({
       saved: [],
+      heldOut: [],
       models: ['model:7b'],
       run: {
         model: 'model:7b',
@@ -69,5 +71,16 @@ describe('TriageBenchmarkView', () => {
     expect(html).toContain('Running… 1 version done');
     expect(html).toContain('dset@2.0.0  real: uncertain');
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Run<\/button>/);
+  });
+
+  it('shows the held-out run apart from the comparison', () => {
+    const html = render({
+      saved: [],
+      heldOut: [results],
+      models: [],
+      run: null,
+    });
+    expect(html).toContain('Held-out pairs');
+    expect(html).toContain('7 likely exploitable, 2 uncertain');
   });
 });

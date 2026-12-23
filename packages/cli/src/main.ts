@@ -102,11 +102,11 @@ async function ui(): Promise<void> {
     ...engine,
     codeqlSetup,
     benchmark: {
-      read: (queries) => readResults('development', queries),
+      read: readResults,
       run: (queries, onLine) => runSplit('development', queries, onLine),
     },
     triageBenchmark: {
-      read: () => readTriageResults('development'),
+      read: readTriageResults,
       models: () => listOllamaModels(),
       run: (input, onLine) =>
         evaluateTriage({ split: 'development', ...input }, onLine),

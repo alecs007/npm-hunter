@@ -1,6 +1,6 @@
 {
   "name": "npm-hunter",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -28,6 +28,7 @@
     "*.{json,md,yaml,yml,css,html}": "prettier --write"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.2.0",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",

@@ -54,7 +54,7 @@ Limits:
 
 ## Status
 
-npm-hunter is in development and has no release yet. The [decisions](docs/decisions) explain how detection was chosen and how it is measured.
+Version 0.1.0 is the first release. Its [changelog](packages/cli/CHANGELOG.md) lists what it does, and the [decisions](docs/decisions) explain how detection was chosen and how it is measured. npm-hunter is not published to the npm registry: you run it from this repository.
 
 npm-hunter is an independent project. It is not affiliated with or endorsed by npm, Inc. or GitHub. npm is a trademark of npm, Inc.
 

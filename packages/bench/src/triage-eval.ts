@@ -9,12 +9,12 @@ import {
   triageResultsSchema,
   type Finding,
   type PromptVersion,
+  type Split,
   type TriageResults,
   type Truth,
 } from '@npm-hunter/core/contract';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { Split } from './corpus.js';
 import { analysisPath, packagesDirectory, pairsOf } from './splits.js';
 import { fetchPair } from './fetch-pair.js';
 import { findFixedCode } from './fixed-code.js';

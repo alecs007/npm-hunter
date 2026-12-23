@@ -80,7 +80,7 @@ type Props = {
 };
 
 export function TriageBenchmarkView({ status, onRun }: Props) {
-  const { saved, models, run } = status;
+  const { saved, heldOut, models, run } = status;
   const [model, setModel] = useState(models[0] ?? '');
   const [promptVersion, setPromptVersion] = useState<PromptVersion>(
     promptVersionSchema.options.at(-1) ?? 'triage/v1',
@@ -101,6 +101,17 @@ export function TriageBenchmarkView({ status, onRun }: Props) {
       </div>
 
       {saved.length > 0 && <TriageTable runs={saved} />}
+
+      {heldOut.length > 0 && (
+        <div className="space-y-2">
+          <h3 className="text-sm font-medium">Held-out pairs</h3>
+          <p className="text-muted-foreground text-xs">
+            The findings of the held-out pairs, judged once. Neither the model
+            nor the prompt was chosen with them, so this is the fair measure.
+          </p>
+          <TriageTable runs={heldOut} />
+        </div>
+      )}
 
       {models.length === 0 ? (
         <p className="text-muted-foreground text-sm">

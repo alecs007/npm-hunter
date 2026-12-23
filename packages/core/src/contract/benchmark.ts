@@ -62,18 +62,28 @@ export const benchmarkResultsSchema = z.strictObject({
 });
 export type BenchmarkResults = z.infer<typeof benchmarkResultsSchema>;
 
+/**
+ * Queries and prompts may be tuned on the `development` pairs. The `held-out` pairs
+ * are scored once, at the end.
+ */
+export const splitSchema = z.enum(['development', 'held-out']);
+export type Split = z.infer<typeof splitSchema>;
+
 /** `stock` runs only GitHub's queries. `custom` replaces two of them with npm-hunter's. */
 export const querySetSchema = z.enum(['stock', 'custom']);
 export type QuerySet = z.infer<typeof querySetSchema>;
 
 export const benchmarkInputSchema = z.strictObject({ queries: querySetSchema });
 
-/** The saved results, and the run that the web interface started last. */
+const savedSchema = z.strictObject({
+  stock: benchmarkResultsSchema.nullable(),
+  custom: benchmarkResultsSchema.nullable(),
+});
+
+/** The saved results of both splits, and the run that the web interface started last. */
 export const benchmarkStatusSchema = z.strictObject({
-  saved: z.strictObject({
-    stock: benchmarkResultsSchema.nullable(),
-    custom: benchmarkResultsSchema.nullable(),
-  }),
+  saved: savedSchema,
+  heldOut: savedSchema,
   run: z
     .strictObject({
       queries: querySetSchema,

@@ -63,9 +63,11 @@ export const triageBenchmarkInputSchema = z.strictObject({
 });
 export type TriageBenchmarkInput = z.infer<typeof triageBenchmarkInputSchema>;
 
-/** The saved runs, the models Ollama serves, and the run that the web interface started last. */
+/** The saved runs of both splits, the models Ollama serves, and the run that the web interface started last. */
 export const triageBenchmarkStatusSchema = z.strictObject({
   saved: z.array(triageResultsSchema),
+  /** The single run on the findings of the held-out pairs. */
+  heldOut: z.array(triageResultsSchema),
   /** Empty when Ollama is not running. */
   models: z.array(z.string()),
   run: triageBenchmarkInputSchema

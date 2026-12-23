@@ -3,19 +3,23 @@ import {
   type BenchmarkResults,
   type BenchmarkStatus,
   type QuerySet,
+  type Split,
 } from '@npm-hunter/core/contract';
 import type { FastifyInstance } from 'fastify';
 import type { CodeqlLock } from './codeql-lock.js';
 
 export type Benchmark = {
-  read: (queries: QuerySet) => Promise<BenchmarkResults | null>;
+  read: (split: Split, queries: QuerySet) => Promise<BenchmarkResults | null>;
   run: (
     queries: QuerySet,
     onLine: (line: string) => void,
   ) => Promise<BenchmarkResults>;
 };
 
-/** Lets the user score the queries on the development pairs from the web interface. */
+/**
+ * Lets the user score the queries on the development pairs from the web interface,
+ * and shows the single run on the held-out pairs.
+ */
 export function registerBenchmarkRoutes(
   server: FastifyInstance,
   benchmark: Benchmark,
@@ -25,8 +29,12 @@ export function registerBenchmarkRoutes(
 
   const status = async (): Promise<BenchmarkStatus> => ({
     saved: {
-      stock: await benchmark.read('stock'),
-      custom: await benchmark.read('custom'),
+      stock: await benchmark.read('development', 'stock'),
+      custom: await benchmark.read('development', 'custom'),
+    },
+    heldOut: {
+      stock: await benchmark.read('held-out', 'stock'),
+      custom: await benchmark.read('held-out', 'custom'),
     },
     run,
   });

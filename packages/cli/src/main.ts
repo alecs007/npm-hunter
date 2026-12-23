@@ -20,7 +20,7 @@ import {
   evaluateTriage,
   readResults,
   readTriageResults,
-  runDevelopment,
+  runSplit,
 } from '@npm-hunter/bench';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -101,12 +101,15 @@ async function ui(): Promise<void> {
   const server = createServer({
     ...engine,
     codeqlSetup,
-    benchmark: { read: readResults, run: runDevelopment },
+    benchmark: {
+      read: (queries) => readResults('development', queries),
+      run: (queries, onLine) => runSplit('development', queries, onLine),
+    },
     triageBenchmark: {
-      read: readTriageResults,
+      read: () => readTriageResults('development'),
       models: () => listOllamaModels(),
-      run: ({ model, promptVersion }, onLine) =>
-        evaluateTriage(model, promptVersion, onLine),
+      run: (input, onLine) =>
+        evaluateTriage({ split: 'development', ...input }, onLine),
     },
     sandboxDirectory: join(data, 'sandbox'),
     webDirectory: dirname(page),

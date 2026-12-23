@@ -10,7 +10,7 @@ import {
 } from '@npm-hunter/core/contract';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { corpusSchema, type Pair } from './corpus.js';
+import { corpusSchema, type Pair, type Split } from './corpus.js';
 import { fetchPair } from './fetch-pair.js';
 import { runBenchmark } from './run-benchmark.js';
 
@@ -34,12 +34,15 @@ export function analysisPath(
   );
 }
 
-/** The pairs that queries and prompts may be tuned on. */
-export async function developmentPairs(): Promise<Pair[]> {
+/**
+ * The pairs of one split. Queries and prompts may be tuned on `development`;
+ * `held-out` is scored once, at the end.
+ */
+export async function pairsOf(split: Split): Promise<Pair[]> {
   const corpus = corpusSchema.parse(
     JSON.parse(await readFile(join(ROOT, 'corpus.json'), 'utf8')),
   );
-  return corpus.filter(({ split }) => split === 'development');
+  return corpus.filter((pair) => pair.split === split);
 }
 
 /** Where the benchmark keeps each version it downloaded, unpacked. */
@@ -48,12 +51,13 @@ export function packagesDirectory(): string {
 }
 
 /** Results live in the repository, so that a run can be committed and compared. */
-export function resultsPath(queries: QuerySet): string {
-  return join(ROOT, 'results', `development-${queries}.json`);
+export function resultsPath(split: Split, queries: QuerySet): string {
+  return join(ROOT, 'results', `${split}-${queries}.json`);
 }
 
-/** Scores the development pairs with `queries` and saves the results. */
-export async function runDevelopment(
+/** Scores the pairs of `split` with `queries` and saves the results. */
+export async function runSplit(
+  split: Split,
   queries: QuerySet,
   onLine: (line: string) => void,
 ): Promise<BenchmarkResults> {
@@ -62,7 +66,7 @@ export async function runDevelopment(
     join(data, 'tools', 'codeql', 'codeql'),
     queries,
   );
-  const results = await runBenchmark(await developmentPairs(), {
+  const results = await runBenchmark(await pairsOf(split), {
     fetchPair: (pair) => fetchPair(pair, packagesDirectory()),
     analyze: async (name, version) => {
       const options = { detector, workDirectory: join(data, 'work') };
@@ -78,7 +82,7 @@ export async function runDevelopment(
   });
   await mkdir(join(ROOT, 'results'), { recursive: true });
   await writeFile(
-    resultsPath(queries),
+    resultsPath(split, queries),
     `${JSON.stringify(results, null, 2)}\n`,
   );
   return results;
@@ -86,9 +90,10 @@ export async function runDevelopment(
 
 /** Reads the results of the last run with `queries`, or null when there are none. */
 export async function readResults(
+  split: Split,
   queries: QuerySet,
 ): Promise<BenchmarkResults | null> {
-  const text = await readFile(resultsPath(queries), 'utf8').catch(
+  const text = await readFile(resultsPath(split, queries), 'utf8').catch(
     (error: unknown) => {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
       throw error;

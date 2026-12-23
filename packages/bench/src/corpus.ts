@@ -17,6 +17,7 @@ const pairSchema = z.strictObject({
   patchedStillAffectedBy: z.array(advisorySchema).optional(),
 });
 export type Pair = z.infer<typeof pairSchema>;
+export type Split = Pair['split'];
 
 export const corpusSchema = z
   .array(pairSchema)

@@ -14,11 +14,8 @@ import {
 } from '@npm-hunter/core/contract';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import {
-  analysisPath,
-  developmentPairs,
-  packagesDirectory,
-} from './development.js';
+import type { Split } from './corpus.js';
+import { analysisPath, packagesDirectory, pairsOf } from './splits.js';
 import { fetchPair } from './fetch-pair.js';
 import { findFixedCode } from './fixed-code.js';
 import { exclusionReason } from './run-benchmark.js';
@@ -26,38 +23,36 @@ import { judge, summarizeTriage, type JudgedFinding } from './triage-score.js';
 
 const ROOT = join(import.meta.dirname, '..');
 
-export function triageResultsPath(
-  model: string,
-  promptVersion: PromptVersion,
-): string {
+type Run = { split: Split; model: string; promptVersion: PromptVersion };
+
+export function triageResultsPath({
+  split,
+  model,
+  promptVersion,
+}: Run): string {
   const name = `${model}-${promptVersion.replace('triage/', '')}`;
   return join(
     ROOT,
     'results',
-    `triage-development-${name.replace(/[^\w.-]+/g, '-')}.json`,
+    `triage-${split}-${name.replace(/[^\w.-]+/g, '-')}.json`,
   );
 }
 
 /**
- * Triages the findings that `pnpm bench` saved for the development pairs, and scores
+ * Triages the findings that `pnpm bench` saved for the pairs of a split, and scores
  * the answers against what the corpus tells about each finding.
  */
 export async function evaluateTriage(
-  modelName: string,
-  promptVersion: PromptVersion,
+  run: Run,
   onLine: (line: string) => void,
 ): Promise<TriageResults> {
+  const { split, model: modelName, promptVersion } = run;
   const model = createOllamaModel(modelName);
-  const about = await model.describe();
-  if (!about) {
-    throw new Error(
-      `Ollama does not serve ${modelName}. Start it with "ollama serve", then run "ollama pull ${modelName}"`,
-    );
-  }
+  const about = await describeModel(modelName);
   const versions: { found: JudgedFinding[]; ranked: JudgedFinding[] }[] = [];
   const findings: TriageResults['findings'] = [];
   let queryPack = '';
-  for (const pair of await developmentPairs()) {
+  for (const pair of await pairsOf(split)) {
     const code = await fetchPair(pair, packagesDirectory());
     const fixed = findFixedCode(code.vulnerable, code.patched);
     if (exclusionReason(fixed)) continue;
@@ -109,17 +104,32 @@ export async function evaluateTriage(
   };
   await mkdir(join(ROOT, 'results'), { recursive: true });
   await writeFile(
-    triageResultsPath(modelName, promptVersion),
+    triageResultsPath(run),
     `${JSON.stringify(results, null, 2)}\n`,
   );
   return results;
 }
 
-/** Every saved run, ordered by model and prompt. */
-export async function readTriageResults(): Promise<TriageResults[]> {
+/** The model's name and digest. Throws when Ollama does not serve it. */
+export async function describeModel(
+  name: string,
+): Promise<{ name: string; digest: string }> {
+  const about = await createOllamaModel(name).describe();
+  if (!about) {
+    throw new Error(
+      `Ollama does not serve ${name}. Start it with "ollama serve", then run "ollama pull ${name}"`,
+    );
+  }
+  return about;
+}
+
+/** Every saved run on the pairs of `split`, ordered by model and prompt. */
+export async function readTriageResults(
+  split: Split,
+): Promise<TriageResults[]> {
   const directory = join(ROOT, 'results');
-  const files = (await readdir(directory)).filter((file) =>
-    /^triage-development-.+\.json$/.test(file),
+  const files = (await readdir(directory)).filter(
+    (file) => file.startsWith(`triage-${split}-`) && file.endsWith('.json'),
   );
   const runs = await Promise.all(
     files.map(async (file) =>
